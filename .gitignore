@@ -114,3 +114,7 @@ docs/*.hwp
 # ================================
 *.pub
 *.key
+/server-rs/target/
+/server-rs/uploads/
+!/server-rs/.env.example
+!/server-rs/Cargo.lock
