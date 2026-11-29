@@ -20,7 +20,7 @@
 - 곡명 / 아티스트 / 키 / BPM / 가사 / 성경구절 CRUD
 - Spotify API 자동완성으로 곡 정보 자동 입력
 - 초성·알파벳 카테고리 사이드바 필터 + 가나다순 정렬 + 페이지네이션
-- **기본 악보 업로드** — 찬양 추가/수정 모달에서 PDF·이미지 직접 첨부 (Supabase Storage)
+- **기본 악보 업로드** — 찬양 추가/수정 모달에서 PDF·이미지 직접 첨부 (서버 디스크 저장)
 - 관리자(admin) role — 전체 곡 수정·삭제 권한
 
 ### 콘티 작성
@@ -71,12 +71,13 @@
 | 항목         | 기술                                             | 문서                            |
 | ------------ | ------------------------------------------------ | ------------------------------- |
 | 프론트엔드   | Next.js 15 + TypeScript + Tailwind CSS v4        | [Client](./client/README.md)    |
-| 백엔드       | NestJS 11 + TypeScript + Prisma 7 + Redis        | [Server](./server/README.md)    |
-| 데이터베이스 | PostgreSQL (Supabase) + Redis (Upstash)          |                                 |
-| 어플리케이션 | Flutter (iOS / Android)                          | [App](./apps/README.md)         |
-| 배포         | 웹 (`https://worshiplog.inho.pe.kr`) + Oracle Cloud (백엔드) |                    |
+| 백엔드 (운영) | Rust + axum + sqlx + Redis                      | [Server (Rust)](./server-rs/README.md) |
+| 백엔드 (롤백용) | NestJS 11 + TypeScript + Prisma 7 (스키마 기준) | [Server (NestJS)](./server/README.md) |
+| 데이터베이스 | PostgreSQL + Redis (Oracle VM 로컬)              |                                 |
+| 어플리케이션 | Flutter (Android APK 배포, iOS는 웹 이용)         | [App](./apps/README.md)         |
+| 배포         | 웹 (`https://worshiplog.inho.pe.kr`) + Oracle Cloud (API, nginx, systemd) | [CUTOVER](./server-rs/deploy/CUTOVER.md) |
 | 외부 API     | Spotify Web API (찬양 검색 자동완성)             |                                 |
-| 기타         | Supabase Storage, Firebase FCM, Nodemailer       |                                 |
+| 기타         | 파일 저장소: 서버 디스크 + nginx, Firebase FCM, Resend (메일) |                    |
 
 ---
 
@@ -84,12 +85,16 @@
 
 ```text
 WorshipLog/
-├── server/             # 백엔드 (NestJS)
+├── server-rs/          # 백엔드 — 운영 (Rust, axum)
+│   ├── parity/         #   NestJS와 응답 비교 도구
+│   └── deploy/         #   systemd, VM 설정, nginx 설정, 전환·롤백 절차
+├── server/             # 백엔드 — 롤백용 (NestJS), DB 스키마(Prisma) 기준
 ├── client/             # 프론트엔드 (Next.js)
 ├── apps/               # 모바일 앱 (Flutter)
-├── docs/               # 작업 일지 & 프로젝트 계획서
-│   ├── plan.md
-│   └── YYYY-MM-DD.md
+├── docs/               # 문서 (목차: docs/README.md)
+│   ├── plan.md         #   프로젝트 계획서
+│   ├── journal/        #   작업 일지 (YYYY-MM-DD.md)
+│   └── feedback/       #   사용자 피드백과 반영 상태
 └── README.md
 ```
 
@@ -108,8 +113,21 @@ WorshipLog/
 | Phase 4 | Flutter 앱 — 인증, 홈, 찬양, 콘티, 팀스페이스, FCM 푸시 알림                  | ✅ 완료 |
 | Phase 4 | 배포 — Oracle Cloud (백엔드) + 웹 도메인 연결                                  | ✅ 완료 |
 | Phase 5 | 채팅 안읽음 인원 수 표시 (카톡 스타일) + 이미지 인라인 + 날짜 포맷 개선        | ✅ 완료 |
+| Phase 6 | Supabase → Oracle 이전 + 보안 패치 + master 기준 배포·CI                       | ✅ 완료 |
+| Phase 7 | 서버 Rust 교체 1단계 (API 동일) + nginx 압축·HTTP/2                           | ✅ 완료 |
+| Phase 7 | NestJS 종료 + API v2 정리 ([#42](https://github.com/djsy01/WorshipLog/issues/42)) | ⏳ 예정 |
+| Phase 8 | Android APK 배포 (`v1.0.0-beta.1`)                                            | ✅ 완료 |
+| Phase 8 | 팀 단위 2단계 권한 ([#35](https://github.com/djsy01/WorshipLog/issues/35)), 소셜 로그인 ([#36](https://github.com/djsy01/WorshipLog/issues/36)) | ⏳ 예정 |
 
-> 자세한 일정 및 작업 내역은 [docs/](./docs/) 참고
+> 자세한 일정 및 작업 내역은 [docs/](./docs/README.md) 참고
+
+---
+
+## 다운로드
+
+- **Android:** [최신 APK (GitHub Releases)](https://github.com/djsy01/WorshipLog/releases) — 설치 시 "출처를 알 수 없는 앱 설치" 허용 필요
+- **iOS / PC:** 웹 [`https://worshiplog.inho.pe.kr`](https://worshiplog.inho.pe.kr)
+- 설치 안내: [Wiki — Android 설치](https://github.com/djsy01/WorshipLog/wiki/Android-설치)
 
 ---
 

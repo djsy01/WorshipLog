@@ -2,6 +2,10 @@
 
 NestJS + TypeScript REST API 서버
 
+> **2026-11-30부터 운영 트래픽은 Rust 서버([`server-rs/`](../server-rs/README.md))가 처리합니다.**
+> 이 NestJS 서버는 롤백용으로 VM의 3000 포트(pm2 `worshiplog-server`)에서 계속 실행 중이며, 안정화 후 종료할 예정입니다 ([#42](https://github.com/djsy01/WorshipLog/issues/42)).
+> DB 스키마(`prisma/schema.prisma`, `prisma/bootstrap.sql`)와 아래 API 명세는 Rust 서버도 그대로 따릅니다.
+
 ---
 
 ## 기술 스택
@@ -12,9 +16,9 @@ NestJS + TypeScript REST API 서버
 | Language  | TypeScript                                          |
 | ORM       | Prisma 7 (`@prisma/adapter-pg`)                     |
 | Database  | PostgreSQL (오라클 서버 로컬, localhost:5432)       |
-| Cache     | Redis (Upstash) — Refresh Token, 이메일 인증 토큰   |
+| Cache     | Redis (오라클 서버 로컬) — Refresh Token, 이메일 인증 토큰, 요청 제한 |
 | Auth      | JWT (Access 15m + Refresh 30d)                      |
-| Email     | Nodemailer + Gmail SMTP / Resend                    |
+| Email     | Resend                                              |
 | Storage   | 오라클 서버 로컬 디스크 (`UPLOAD_DIR`, nginx 서빙)  |
 | 외부 API  | Spotify Web API (Client Credentials 방식)           |
 | 푸시 알림 | Firebase Admin SDK (FCM)                            |
@@ -26,7 +30,7 @@ NestJS + TypeScript REST API 서버
 - **서버 주소**: 프로덕션 API 서버 (Oracle Cloud, env 참고)
 - **인프라**: Oracle Cloud (Ubuntu) + pm2
 - **배포 방식**: GitHub Actions SSH 자동 배포 (`.github/workflows/server-deploy.yml`)
-  - `server/**` 변경 push 시 자동 실행
+  - master에 `server/**` 변경 push 시 자동 실행 (tsc·lint·test·build 통과 후)
   - `pm2 restart worshiplog-server`
 
 ---
