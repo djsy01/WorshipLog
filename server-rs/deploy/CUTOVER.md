@@ -20,6 +20,8 @@ BASE_A=http://127.0.0.1:13000/api BASE_B=http://127.0.0.1:13100/api \
 
 ## nginx 전환
 
+> 2026-11-30 적용 완료. 운영에 적용된 최종 설정은 [`nginx-worshiplog.conf`](nginx-worshiplog.conf)입니다. JSON 응답 gzip 압축(`/api/auth/`는 BREACH 방지를 위해 압축 제외), HTTP/2, upstream keepalive가 들어 있고, SSE 경로는 `?token=`이 남지 않도록 쿼리 없이 로그를 기록합니다. 백업: `/home/ubuntu/worshiplog.nginx.bak-nestjs`(NestJS), `/home/ubuntu/worshiplog.nginx.bak-rust-v1`(최적화 전).
+
 `sudo nginx -T`로 HTTPS 사이트 파일을 찾고 사본을 남깁니다. 기존 `location /`과 프록시 헤더를 보존하면서 Rust upstream을 지정합니다. 기존 SSE location이 있다면 새 블록을 중복 추가하는 대신 해당 블록에 같은 변경을 적용합니다.
 
 ```diff

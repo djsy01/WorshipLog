@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -6,6 +8,7 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+val releasePropertiesFile = rootProject.file("key.properties")
 android {
     namespace = "com.worshiplog.apps"
     compileSdk = flutter.compileSdkVersion
@@ -31,20 +34,27 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
-
+    if (releasePropertiesFile.exists()) {
+        val properties = Properties()
+        releasePropertiesFile.inputStream().use(properties::load)
+        signingConfigs.create("release") {
+            storeFile = file(properties.getProperty("storeFile"))
+            storePassword = properties.getProperty("storePassword")
+            keyAlias = properties.getProperty("keyAlias")
+            keyPassword = properties.getProperty("keyPassword")
+        }
+    } else {
+        logger.warn("Release keystore configuration (key.properties) was not found. The release build is debug-signed.")
+    }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }
-
 flutter {
     source = "../.."
 }
-
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
