@@ -116,6 +116,42 @@ flutter build ios --dart-define-from-file=env.json
 
 ---
 
+## 릴리스 (APK 배포)
+
+스토어 배포 없이 **GitHub Release에 APK를 올리는 방식**으로 배포합니다. iOS는 직접 설치가 막혀 있어서 아이폰 사용자는 웹(`https://worshiplog.inho.pe.kr`)을 이용합니다.
+
+### 서명 키
+
+- 릴리스 키: `~/.android-keys/worshiplog-release.jks` (저장소 밖, 인증서 SHA-256 `61:E2:BD:CC:…:1B:10:93`)
+- 비밀번호 등: `~/.android-keys/worshiplog-key.properties`
+- `apps/android/key.properties`는 위 파일을 가리키는 심볼릭 링크입니다 (gitignore).
+- `build.gradle.kts`는 `key.properties`가 있으면 릴리스 키로, 없으면 경고를 남기고 디버그 키로 서명합니다. 그래서 CI 빌드는 현재 디버그 서명입니다.
+- **키를 잃어버리면 기존 설치본에 업데이트를 설치할 수 없습니다.** 두 파일을 따로 백업해 두세요.
+
+### 새 버전 배포
+
+```bash
+cd apps
+# build-number는 이전 버전보다 반드시 커야 업데이트로 설치됩니다
+flutter build apk --release --dart-define-from-file=env.json \
+  --build-name=1.0.0-beta.2 --build-number=2
+
+# 서명 확인 (릴리스 키 지문과 같아야 함)
+~/Library/Android/sdk/build-tools/<버전>/apksigner verify --print-certs \
+  build/app/outputs/flutter-apk/app-release.apk
+
+# GitHub pre-release로 게시
+cp build/app/outputs/flutter-apk/app-release.apk worshiplog-1.0.0-beta.2.apk
+gh release create v1.0.0-beta.2 --prerelease --title "WorshipLog Android 1.0.0-beta.2" \
+  --notes "변경 사항" worshiplog-1.0.0-beta.2.apk
+```
+
+| 버전 | 빌드 번호 | 날짜 | 링크 |
+| ---- | --------- | ---- | ---- |
+| 1.0.0-beta.1 | 1 | 2026-11-30 | [Release](https://github.com/djsy01/WorshipLog/releases/tag/v1.0.0-beta.1) |
+
+---
+
 ## 인증 플로우
 
 ```text

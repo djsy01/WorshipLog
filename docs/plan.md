@@ -38,19 +38,20 @@
 
 | DB             | 역할                                                          | 비고                     |
 | -------------- | ------------------------------------------------------------- | ------------------------ |
-| **PostgreSQL** | 메인 RDB — 사용자, 콘티, 찬양, 팀, 채팅, 히스토리, 커뮤니티 | Supabase 호스팅          |
-| **Redis**      | Refresh Token, 이메일 인증 토큰                               | Upstash (TLS, rediss://) |
+| **PostgreSQL** | 메인 RDB — 사용자, 콘티, 찬양, 팀, 채팅, 히스토리, 커뮤니티 | Oracle VM 로컬 (2026-11-27까지 Supabase) |
+| **Redis**      | Refresh Token, 이메일 인증 토큰, 요청 제한                    | Oracle VM 로컬 (2026-11-27까지 Upstash) |
 
 ### 악보 저장 방식
 
-- PDF/이미지 악보는 **Supabase Storage** 사용
-- DB에는 파일 URL만 저장, 실제 파일은 클라우드 스토리지에 보관
+- PDF/이미지 악보는 **서버 디스크**(`/home/ubuntu/uploads`)에 저장하고 nginx `/uploads/`로 서빙 (2026-11-27까지 Supabase Storage)
+- DB에는 파일 URL만 저장
 
 ### 로그인 설계
 
-- 이메일/비밀번호 + **이메일 인증 필수**
-- Redis로 JWT Refresh Token 및 이메일 인증 토큰 관리 (TTL)
-- 소셜 로그인(Google 등) 추후 고려
+- 이메일/비밀번호 + **이메일 인증 필수**, 비밀번호 8자 이상 + 영문·숫자·특수문자
+- JWT 액세스/리프레시 분리, 리프레시 토큰은 사용할 때마다 교체 (Redis TTL)
+- 로그인·회원가입 IP당 분당 5회 제한
+- 소셜 로그인(카카오·구글·Apple) 예정 — [#36](https://github.com/djsy01/WorshipLog/issues/36)
 
 ---
 
@@ -119,6 +120,27 @@
 3. **날짜 포맷 개선** — 날짜 구분선 `yyyy-mm-dd`, 시간만 `HH:MM` 표시 ✅
 4. **Flutter env.json 연동** — `.vscode/launch.json`으로 F5 실행 시 자동 적용 ✅
 
+### Phase 6 — 보안·인프라 이전 ✅ (2026-10 ~ 11)
+
+1. 비밀번호 정책 강화, 로그인·회원가입 요청 제한 ✅
+2. Supabase → Oracle VM 이전 (Postgres·Redis·파일 저장소) ✅
+3. 보안 패치 (의존성 취약점 42건, 권한 검사, JWT 분리·교체, Helmet) ✅
+4. master 기준 배포, 배포 전 검증, 웹 PR CI, Flutter CI 복구 ✅
+
+### Phase 7 — 서버 Rust 교체 ([#39](https://github.com/djsy01/WorshipLog/issues/39) 완료, 후속 [#42](https://github.com/djsy01/WorshipLog/issues/42))
+
+1. **1단계** API 그대로 Rust(axum + sqlx)로 이식, 3100 포트 병행 → nginx 전환 ✅ (2026-11-30)
+2. nginx gzip·HTTP/2·keepalive, SSE 토큰 로그 차단 ✅
+3. 안정화 후 NestJS(pm2) 종료 ⏳
+4. **2단계** `/api/v2`로 API 정리, 웹·Flutter 이전 ⏳
+
+### Phase 8 — 앱 배포·권한·로그인 ⏳
+
+1. Android 테스트 버전 APK 배포 (GitHub Release `v1.0.0-beta.1`) ✅
+2. CI에서 서명된 APK 자동 배포 ⏳
+3. 팀 단위 2단계 권한 (방장이 부방장에게 팀 편집 권한 위임) — [#35](https://github.com/djsy01/WorshipLog/issues/35) ⏳
+4. 소셜 로그인 — [#36](https://github.com/djsy01/WorshipLog/issues/36) ⏳
+
 ---
 
 ## 6. 개발 일정 (3/5 ~ 3/13)
@@ -154,18 +176,25 @@
 
 - 도메인: `https://worshiplog.inho.pe.kr`
 
-### 백엔드 — Oracle Cloud (Ubuntu)
+### 백엔드 — Oracle Cloud (Ubuntu 22.04, x86_64, RAM 1GB)
 
-- pm2로 프로세스 관리
-- GitHub Actions SSH 자동 배포 (`server/**` 변경 시)
-- `.env`는 서버에 직접 유지 (배포 스크립트가 일부 값만 주입)
+- **운영 서버: Rust** (`server-rs/`) — systemd `worshiplog-rs`, 포트 3100
+  - GitHub Actions에서 빌드 → SCP → 재시작 → 헬스체크, 실패 시 이전 릴리스로 롤백 (`server-rs/**` 변경 시, master)
+  - `.env`: `/home/ubuntu/worshiplog-rs/.env` (VM에 직접 유지)
+- **롤백용: NestJS** (`server/`) — pm2 `worshiplog-server`, 포트 3000
+- nginx: `https://worshiplog.duckdns.org` → `/api` 는 Rust, `/uploads/` 는 디스크에서 직접 서빙
+- 상세: [server-rs/deploy/CUTOVER.md](../server-rs/deploy/CUTOVER.md)
 
 **주의사항**:
 
 - `CLIENT_URL`에 프로덕션 도메인 포함 필요 (CORS)
   - 예: `CLIENT_URL=https://worshiplog.inho.pe.kr,http://localhost:3001`
-- `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` 누락 시 로그인 500 에러
-- `REDIS_URL` (Upstash rediss://) 형식으로 설정
+- `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`가 없으면 서버가 시작되지 않음
+
+### 앱 — Android APK 직접 배포
+
+- GitHub Release에 APK를 올리는 방식 (스토어 배포 없음). iOS는 웹 이용
+- 상세: [apps/README.md](../apps/README.md#릴리스-apk-배포)
 
 ---
 
@@ -219,7 +248,7 @@
 
 ## 12. DB 주의사항
 
-- `prisma db push`는 Supabase pooler(6543)에서 실패
-  → 직접 SQL 실행 후 `npx prisma generate`
-- FK 컬럼 타입은 `UUID` 사용 (TEXT 사용 시 FK constraint 오류)
-- RLS: 활성화 + policy 없이 설정 (Prisma 서버는 postgres 슈퍼유저로 RLS 우회)
+- 스키마 기준은 `server/prisma/schema.prisma`, 새 DB는 `server/prisma/bootstrap.sql`로 생성
+- Rust 서버는 스키마를 바꾸지 않음 (마이그레이션은 Prisma 쪽에서 관리)
+- 테스트·응답 비교는 반드시 임시 Docker DB에서 실행. 운영 DB에는 읽기 요청만 보냄
+- (Supabase 시절) `prisma db push`는 pooler(6543)에서 실패해서 SQL을 직접 실행한 뒤 `npx prisma generate`를 사용했음
