@@ -1,0 +1,60 @@
+name: Rust Server Deploy to Oracle Cloud
+on:
+  push:
+    branches: [master]
+    paths: ['server-rs/**', '.github/workflows/server-rs-deploy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: server-rs-deploy
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: server-rs
+    steps:
+      - uses: actions/checkout@v6
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - uses: Swatinem/rust-cache@v2.8.2
+        with:
+          workspaces: server-rs
+      - run: cargo +stable fmt --check
+      - run: RUSTFLAGS="-D warnings" cargo +stable check --locked --all-targets
+      - run: cargo +stable clippy --locked --all-targets -- -D warnings
+      - run: cargo +stable test --locked
+      - run: cargo +stable build --locked --release
+      - run: |
+          mkdir -p ../release
+          cp target/release/worshiplog-server deploy/activate-release.sh ../release/
+      - uses: actions/upload-artifact@v6
+        with:
+          name: worshiplog-rs
+          path: release/
+  deploy:
+    needs: verify
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: worshiplog-rs
+      - uses: appleboy/scp-action@v1.0.0
+        with:
+          host: ${{ secrets.HOST }}
+          username: ubuntu
+          key: ${{ secrets.SSH_KEY }}
+          source: worshiplog-server,activate-release.sh
+          target: /home/ubuntu/worshiplog-rs/incoming/${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: appleboy/ssh-action@v1.2.2
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+          RELEASE_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+        with:
+          host: ${{ secrets.HOST }}
+          username: ubuntu
+          key: ${{ secrets.SSH_KEY }}
+          envs: RELEASE_SHA,RELEASE_RUN
+          script: bash "$HOME/worshiplog-rs/incoming/$RELEASE_RUN/activate-release.sh" "$RELEASE_SHA" "$RELEASE_RUN"

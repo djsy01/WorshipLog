@@ -1,0 +1,35 @@
+use super::*;
+
+pub const ROUTES: &[Entry] = spec! {
+    GET "/songs" => "songs.list" [Optional, ""];
+    GET "/songs/{id}" => "songs.one" [Required, ""];
+    POST "/songs" => "songs.create" [Required, "title:str ?artist:str ?defaultKey:str ?tempo:min1,int ?lyrics:str ?scriptureRef:str ?isPublic:bool"];
+    PATCH "/songs/{id}" => "songs.update" [Required, "?title:str ?artist:str ?defaultKey:str ?tempo:min1,int ?lyrics:str ?scriptureRef:str ?isPublic:bool"];
+    DELETE "/songs/{id}" => "songs.delete" [Required, ""];
+    POST "/songs/{id}/sheet" => "songs.upload" [Required, "multipart"];
+    DELETE "/songs/{id}/sheet" => "songs.removeSheet" [Required, ""];
+    POST "/contis" => "contis.create" [Required, "title:str ?description:str ?worshipDate:date"];
+    GET "/contis" => "contis.list" [Required, ""];
+    GET "/contis/{id}" => "contis.one" [Required, ""];
+    PATCH "/contis/{id}" => "contis.update" [Required, "?title:str ?description:str ?worshipDate:date"];
+    DELETE "/contis/{id}" => "contis.delete" [Required, ""];
+    POST "/contis/{id}/songs" => "contis.addSong" [Required, "songId:str ?key:str ?note:str"];
+    PATCH "/contis/{id}/songs/{songId}" => "contis.updateSong" [Required, "?key:str ?tempo:convertedInt ?note:str"];
+    DELETE "/contis/{id}/songs/{songId}" => "contis.deleteSong" [Required, ""];
+    PUT "/contis/{id}/songs/reorder" => "contis.reorder" [Required, "ids:strEach,array"];
+    POST "/contis/{id}/clone" => "contis.clone" [Required, ""];
+    POST "/contis/{id}/share" => "contis.share" [Required, "roomId:uuid"];
+    DELETE "/contis/{id}/share/{roomId}" => "contis.unshare" [Required, ""];
+    POST "/contis/{id}/songs/{contiSongId}/sheet" => "contis.upload" [Required, "multipart"];
+    DELETE "/contis/{id}/songs/{contiSongId}/sheet/{sheetId}" => "contis.removeSheet" [Required, ""];
+    POST "/history" => "history.create" [Required, "?contiId:str ?worshipDate:date"];
+    GET "/history" => "history.list" [Required, ""];
+    GET "/history/{id}" => "history.one" [Required, ""];
+    DELETE "/history/{id}" => "history.delete" [Required, ""];
+    GET "/posts" => "posts.list" [Optional, ""];
+    POST "/posts" => "posts.create" [Required, "?title:str ?category:str ?fileUrl:url ?meditationId:str content:str ?isAnonymous:bool"];
+    DELETE "/posts/{id}" => "posts.delete" [Required, ""];
+    GET "/posts/{id}/comments" => "posts.comments" [Optional, ""];
+    POST "/posts/{id}/comments" => "posts.comment" [Required, "content:str ?isAnonymous:bool"];
+    DELETE "/posts/{id}/comments/{commentId}" => "posts.deleteComment" [Required, ""];
+};

@@ -1,0 +1,24 @@
+[Unit]
+Description=WorshipLog Rust API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/worshiplog-rs
+ExecStart=/home/ubuntu/worshiplog-rs/current/worshiplog-server
+EnvironmentFile=/home/ubuntu/worshiplog-rs/.env
+Environment=PORT=3100
+Restart=always
+RestartSec=3s
+MemoryMax=320M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/uploads
+
+[Install]
+WantedBy=multi-user.target
