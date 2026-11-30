@@ -6,6 +6,10 @@ pub fn message(rule: &str, key: &str, value: &Value) -> Option<String> {
     let number = value.as_f64();
     let (ok, error) = match rule {
         "str" => (value.is_string(), format!("{key} must be a string")),
+        "teamName" => (
+            !value.is_string() || (1..=100).contains(&len),
+            format!("{key} must be between 1 and 100 characters"),
+        ),
         "strEach" => (
             value.as_array().map_or_else(|| value.is_string(), |v| v.iter().all(Value::is_string)),
             format!("each value in {key} must be a string"),

@@ -27,7 +27,7 @@ pub async fn list(pool: &PgPool, user: &str) -> Result {
 }
 
 mod related;
-use related::detail;
+pub(super) use related::detail;
 
 pub async fn create(ctx: &Context) -> Result {
     let pool = &ctx.app.pool;

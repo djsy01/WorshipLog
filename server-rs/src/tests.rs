@@ -44,3 +44,26 @@ fn calendar_date_uses_utc_in_database() -> anyhow::Result<()> {
     assert_eq!(date, chrono::NaiveDate::from_ymd_opt(2026, 10, 31));
     Ok(())
 }
+
+#[test]
+fn rename_name_is_trimmed_and_bounded() {
+    let schema = "name:str,teamName ?description:str";
+    let validate = |name| validation::validate(json!({"name": name}), schema).ok();
+    assert_eq!(validate("  찬양팀  ".to_owned()), Some(json!({"name": "찬양팀"})));
+    assert!(validate("   ".to_owned()).is_none());
+    assert!(validate("방".repeat(100)).is_some());
+    assert!(validate("방".repeat(101)).is_none());
+    assert!(validation::validate(json!({"description": "missing name"}), schema).is_err());
+    assert!(validation::validate(json!({"name": 42}), schema).is_err());
+}
+
+#[test]
+fn rename_authority_comes_from_team_roles() {
+    use crate::organizations::manager;
+
+    assert!(manager(Some("leader")));
+    assert!(manager(Some("sub_leader")));
+    assert!(!manager(Some("member")));
+    assert!(!manager(Some("admin")));
+    assert!(!manager(None));
+}

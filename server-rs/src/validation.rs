@@ -26,6 +26,12 @@ pub fn validate(mut body: Value, schema: &str) -> Result {
         {
             rules::coerce(value);
         }
+        if constraints.split(',').any(|rule| rule == "teamName")
+            && let Some(value) = body.get_mut(key)
+            && let Some(text) = value.as_str()
+        {
+            *value = json!(text.trim());
+        }
         let value = body.get(key).unwrap_or(&Value::Null);
         if value.is_null() && name.starts_with('?') {
             continue;
