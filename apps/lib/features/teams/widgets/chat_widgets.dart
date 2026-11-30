@@ -20,21 +20,30 @@ class ChatDateDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final local = date.toLocal();
-    final label = (local.year == now.year && local.month == now.month && local.day == now.day)
+    final label =
+        (local.year == now.year &&
+            local.month == now.month &&
+            local.day == now.day)
         ? '오늘'
         : '${local.year}년 ${local.month}월 ${local.day}일';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(children: [
-        Expanded(child: Divider(color: cs.outline.withValues(alpha: 0.3))),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Text(label,
+      child: Row(
+        children: [
+          Expanded(child: Divider(color: cs.outline.withValues(alpha: 0.3))),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text(
+              label,
               style: TextStyle(
-                  fontSize: 11, color: cs.onSurface.withValues(alpha: 0.4))),
-        ),
-        Expanded(child: Divider(color: cs.outline.withValues(alpha: 0.3))),
-      ]),
+                fontSize: 11,
+                color: cs.onSurface.withValues(alpha: 0.4),
+              ),
+            ),
+          ),
+          Expanded(child: Divider(color: cs.outline.withValues(alpha: 0.3))),
+        ],
+      ),
     );
   }
 }
@@ -45,12 +54,13 @@ class ChatInputBar extends StatelessWidget {
   final VoidCallback onSend;
   final ColorScheme cs;
 
-  const ChatInputBar(
-      {super.key,
-      required this.ctrl,
-      required this.sending,
-      required this.onSend,
-      required this.cs});
+  const ChatInputBar({
+    super.key,
+    required this.ctrl,
+    required this.sending,
+    required this.onSend,
+    required this.cs,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -58,8 +68,10 @@ class ChatInputBar extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
       decoration: BoxDecoration(
-          border:
-              Border(top: BorderSide(color: cs.outline.withValues(alpha: 0.2)))),
+        border: Border(
+          top: BorderSide(color: cs.outline.withValues(alpha: 0.2)),
+        ),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -67,10 +79,13 @@ class ChatInputBar extends StatelessWidget {
               controller: ctrl,
               decoration: InputDecoration(
                 hintText: '메시지 입력...',
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(24)),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24),
+                ),
               ),
               onSubmitted: (_) => onSend(),
               textInputAction: TextInputAction.send,
@@ -86,7 +101,10 @@ class ChatInputBar extends StatelessWidget {
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white))
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
                 : const Icon(Icons.send),
           ),
         ],
@@ -102,13 +120,14 @@ class ChatMessageBubble extends StatelessWidget {
   final ColorScheme cs;
   final VoidCallback? onLongPress;
 
-  const ChatMessageBubble(
-      {super.key,
-      required this.msg,
-      required this.isMe,
-      required this.showName,
-      required this.cs,
-      this.onLongPress});
+  const ChatMessageBubble({
+    super.key,
+    required this.msg,
+    required this.isMe,
+    required this.showName,
+    required this.cs,
+    this.onLongPress,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -122,23 +141,28 @@ class ChatMessageBubble extends StatelessWidget {
       child: Align(
         alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
         child: Column(
-          crossAxisAlignment:
-              isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: isMe
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           children: [
             if (showName)
               Padding(
                 padding: const EdgeInsets.only(left: 4, bottom: 2),
-                child: Text(msg.userName,
-                    style: TextStyle(
-                        fontSize: 11,
-                        color: cs.onSurface.withValues(alpha: 0.45),
-                        fontWeight: FontWeight.w500)),
+                child: Text(
+                  msg.userName,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: cs.onSurface.withValues(alpha: 0.45),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ),
             GestureDetector(
               onLongPress: onLongPress,
               child: Container(
                 constraints: BoxConstraints(
-                    maxWidth: MediaQuery.of(context).size.width * 0.72),
+                  maxWidth: MediaQuery.of(context).size.width * 0.72,
+                ),
                 decoration: BoxDecoration(
                   color: hasFile && isImage ? Colors.transparent : bubbleColor,
                   borderRadius: BorderRadius.only(
@@ -167,32 +191,41 @@ class ChatMessageBubble extends StatelessWidget {
                             width: MediaQuery.of(context).size.width * 0.6,
                             height: 100,
                             color: cs.surfaceContainerHighest,
-                            child: Icon(Icons.broken_image_outlined,
-                                color: cs.onSurface.withValues(alpha: 0.3)),
+                            child: Icon(
+                              Icons.broken_image_outlined,
+                              color: cs.onSurface.withValues(alpha: 0.3),
+                            ),
                           ),
                         ),
                       )
                     else if (hasFile)
                       GestureDetector(
-                        onTap: () => launchUrl(Uri.parse(msg.fileUrl!),
-                            mode: LaunchMode.externalApplication),
+                        onTap: () => launchUrl(
+                          Uri.parse(msg.fileUrl!),
+                          mode: LaunchMode.externalApplication,
+                        ),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.attach_file,
-                                  size: 16,
-                                  color: textColor.withValues(alpha: 0.8)),
+                              Icon(
+                                Icons.attach_file,
+                                size: 16,
+                                color: textColor.withValues(alpha: 0.8),
+                              ),
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
                                   msg.fileUrl!.split('/').last.split('?').first,
                                   style: TextStyle(
-                                      fontSize: 13,
-                                      color: textColor,
-                                      decoration: TextDecoration.underline),
+                                    fontSize: 13,
+                                    color: textColor,
+                                    decoration: TextDecoration.underline,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -204,9 +237,13 @@ class ChatMessageBubble extends StatelessWidget {
                     if (msg.content.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        child: Text(msg.content,
-                            style: TextStyle(fontSize: 14, color: textColor)),
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: Text(
+                          msg.content,
+                          style: TextStyle(fontSize: 14, color: textColor),
+                        ),
                       ),
                   ],
                 ),
@@ -218,21 +255,27 @@ class ChatMessageBubble extends StatelessWidget {
                 if (msg.unreadCount > 0)
                   Padding(
                     padding: EdgeInsets.only(
-                        right: isMe ? 4 : 0, left: isMe ? 0 : 4),
+                      right: isMe ? 4 : 0,
+                      left: isMe ? 0 : 4,
+                    ),
                     child: Text(
                       '${msg.unreadCount}',
                       style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFFACC15)),
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFFFACC15),
+                      ),
                     ),
                   ),
                 Padding(
                   padding: const EdgeInsets.only(top: 2, left: 2, right: 2),
-                  child: Text(_formatTime(msg.createdAt),
-                      style: TextStyle(
-                          fontSize: 10,
-                          color: cs.onSurface.withValues(alpha: 0.3))),
+                  child: Text(
+                    _formatTime(msg.createdAt),
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: cs.onSurface.withValues(alpha: 0.3),
+                    ),
+                  ),
                 ),
               ],
             ),

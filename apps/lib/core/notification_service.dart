@@ -22,7 +22,8 @@ class NotificationService {
     // Android 채널 생성
     await _flnp
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.createNotificationChannel(_channel);
 
     // 로컬 알림 초기화

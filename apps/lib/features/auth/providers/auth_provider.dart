@@ -17,16 +17,24 @@ class AuthState {
 }
 
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier() : super(AuthState(status: AuthStatus.unknown)) {
+  AuthNotifier({
+    Future<String?> Function() getNotificationToken =
+        NotificationService.getToken,
+  }) : _getNotificationToken = getNotificationToken,
+       super(AuthState(status: AuthStatus.unknown)) {
     onAuthFailed = () => state = AuthState(status: AuthStatus.unauthenticated);
     _checkAuth();
   }
+
+  final Future<String?> Function() _getNotificationToken;
 
   Future<void> _checkAuth() async {
     final token = await TokenStorage.getAccessToken();
     final user = await TokenStorage.getUser();
     state = AuthState(
-      status: token != null ? AuthStatus.authenticated : AuthStatus.unauthenticated,
+      status: token != null
+          ? AuthStatus.authenticated
+          : AuthStatus.unauthenticated,
       user: user,
     );
   }
@@ -45,8 +53,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       state = AuthState(status: AuthStatus.authenticated, user: auth.user);
       // FCM 토큰 서버 등록
-      final fcmToken = await NotificationService.getToken();
-      if (fcmToken != null) await NotificationService.saveTokenToServer(fcmToken);
+      final fcmToken = await _getNotificationToken();
+      if (fcmToken != null) {
+        await NotificationService.saveTokenToServer(fcmToken);
+      }
     } on DioException catch (e) {
       final msg = e.response?.data?['message'] ?? '로그인에 실패했습니다.';
       state = AuthState(

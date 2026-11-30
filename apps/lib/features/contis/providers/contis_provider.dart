@@ -14,15 +14,12 @@ class ContisState {
     this.error,
   });
 
-  ContisState copyWith({
-    List<Conti>? contis,
-    bool? isLoading,
-    String? error,
-  }) => ContisState(
-    contis: contis ?? this.contis,
-    isLoading: isLoading ?? this.isLoading,
-    error: error,
-  );
+  ContisState copyWith({List<Conti>? contis, bool? isLoading, String? error}) =>
+      ContisState(
+        contis: contis ?? this.contis,
+        isLoading: isLoading ?? this.isLoading,
+        error: error,
+      );
 }
 
 class ContisNotifier extends StateNotifier<ContisState> {
@@ -49,13 +46,16 @@ class ContisNotifier extends StateNotifier<ContisState> {
     String? worshipDate,
   }) async {
     try {
-      final res = await dio.post('contis', data: {
-        'title': title,
-        if (description != null && description.isNotEmpty)
-          'description': description,
-        if (worshipDate != null && worshipDate.isNotEmpty)
-          'worshipDate': worshipDate,
-      });
+      final res = await dio.post(
+        'contis',
+        data: {
+          'title': title,
+          if (description != null && description.isNotEmpty)
+            'description': description,
+          if (worshipDate != null && worshipDate.isNotEmpty)
+            'worshipDate': worshipDate,
+        },
+      );
       final conti = Conti.fromJson(res.data as Map<String, dynamic>);
       state = state.copyWith(contis: [conti, ...state.contis]);
       return conti;

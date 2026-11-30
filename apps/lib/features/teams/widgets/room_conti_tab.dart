@@ -70,21 +70,19 @@ class _RoomContiTabState extends ConsumerState<RoomContiTab> {
     if (_pendingContiId != null || _loading) return;
     setState(() => _pendingContiId = conti.id);
     try {
-      await ref.read(contisProvider.notifier).setRoomShare(
-        conti.id,
-        widget.roomId,
-        share: false,
-      );
+      await ref
+          .read(contisProvider.notifier)
+          .setRoomShare(conti.id, widget.roomId, share: false);
       if (!mounted) return;
       setState(() => _contis.removeWhere((item) => item.id == conti.id));
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('공유를 해제했습니다.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('공유를 해제했습니다.')));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('공유 해제에 실패했습니다.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('공유 해제에 실패했습니다.')));
     } finally {
       if (mounted) setState(() => _pendingContiId = null);
     }
@@ -102,9 +100,13 @@ class _RoomContiTabState extends ConsumerState<RoomContiTab> {
         ),
       );
     }
-    final canManageRoom = ref.watch(orgsProvider).orgs.any(
-      (org) => org.id == widget.orgId && org.canManageRooms(widget.myUserId),
-    );
+    final canManageRoom = ref
+        .watch(orgsProvider)
+        .orgs
+        .any(
+          (org) =>
+              org.id == widget.orgId && org.canManageRooms(widget.myUserId),
+        );
     if (_contis.isEmpty) {
       return RefreshIndicator(
         onRefresh: _load,
@@ -148,8 +150,7 @@ class _RoomContiTabState extends ConsumerState<RoomContiTab> {
             borderRadius: BorderRadius.circular(12),
             onTap: _pendingContiId == null ? () => _openConti(c.id) : null,
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
                 color: cs.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(12),
@@ -161,35 +162,47 @@ class _RoomContiTabState extends ConsumerState<RoomContiTab> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(c.title,
-                            style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.bold)),
+                        Text(
+                          c.title,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         const SizedBox(height: 4),
-                        Row(children: [
-                          Icon(Icons.music_note,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.music_note,
                               size: 13,
-                              color: cs.onSurface.withValues(alpha: 0.4)),
-                          const SizedBox(width: 4),
-                          Text('${c.songCount}곡',
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  color:
-                                      cs.onSurface.withValues(alpha: 0.5))),
-                          if (c.worshipDate != null) ...[
-                            const SizedBox(width: 12),
-                            Icon(Icons.calendar_today,
-                                size: 12,
-                                color: cs.onSurface.withValues(alpha: 0.4)),
+                              color: cs.onSurface.withValues(alpha: 0.4),
+                            ),
                             const SizedBox(width: 4),
                             Text(
-                              '${c.worshipDate!.year}.${c.worshipDate!.month.toString().padLeft(2, '0')}.${c.worshipDate!.day.toString().padLeft(2, '0')}',
+                              '${c.songCount}곡',
                               style: TextStyle(
-                                  fontSize: 12,
-                                  color:
-                                      cs.onSurface.withValues(alpha: 0.5)),
+                                fontSize: 12,
+                                color: cs.onSurface.withValues(alpha: 0.5),
+                              ),
                             ),
+                            if (c.worshipDate != null) ...[
+                              const SizedBox(width: 12),
+                              Icon(
+                                Icons.calendar_today,
+                                size: 12,
+                                color: cs.onSurface.withValues(alpha: 0.4),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${c.worshipDate!.year}.${c.worshipDate!.month.toString().padLeft(2, '0')}.${c.worshipDate!.day.toString().padLeft(2, '0')}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: cs.onSurface.withValues(alpha: 0.5),
+                                ),
+                              ),
+                            ],
                           ],
-                        ]),
+                        ),
                       ],
                     ),
                   ),
@@ -207,8 +220,10 @@ class _RoomContiTabState extends ConsumerState<RoomContiTab> {
                             ? () => _unshare(c)
                             : null,
                       ),
-                  Icon(Icons.chevron_right,
-                      color: cs.onSurface.withValues(alpha: 0.3)),
+                  Icon(
+                    Icons.chevron_right,
+                    color: cs.onSurface.withValues(alpha: 0.3),
+                  ),
                 ],
               ),
             ),

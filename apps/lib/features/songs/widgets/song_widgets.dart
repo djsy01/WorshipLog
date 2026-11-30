@@ -2,15 +2,58 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/song.dart';
 
+part 'songs_list_states.dart';
+
 const kSongKeys = [
-  'C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B',
-  'Cm', 'Dm', 'Em', 'Fm', 'Gm', 'Am', 'Bm',
+  'C',
+  'Db',
+  'D',
+  'Eb',
+  'E',
+  'F',
+  'Gb',
+  'G',
+  'Ab',
+  'A',
+  'Bb',
+  'B',
+  'Cm',
+  'Dm',
+  'Em',
+  'Fm',
+  'Gm',
+  'Am',
+  'Bm',
 ];
 
 const kKoChars = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅎ'];
 const kEnChars = [
-  'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
-  'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+  'A',
+  'B',
+  'C',
+  'D',
+  'E',
+  'F',
+  'G',
+  'H',
+  'I',
+  'J',
+  'K',
+  'L',
+  'M',
+  'N',
+  'O',
+  'P',
+  'Q',
+  'R',
+  'S',
+  'T',
+  'U',
+  'V',
+  'W',
+  'X',
+  'Y',
+  'Z',
 ];
 
 Future<bool> launchSheetUrl(String url) async {
@@ -33,7 +76,12 @@ class SongCategoryChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const SongCategoryChip({super.key, required this.label, required this.selected, required this.onTap});
+  const SongCategoryChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -107,18 +155,29 @@ class SongListCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(song.title,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis),
+            Text(
+              song.title,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             if (song.artist != null) ...[
               const SizedBox(height: 2),
-              Text(song.artist!,
-                  style: TextStyle(fontSize: 13, color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis),
+              Text(
+                song.artist!,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: isDark
+                      ? const Color(0xFF9CA3AF)
+                      : const Color(0xFF6B7280),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ],
-            if (song.defaultKey != null || song.tempo != null || song.scriptureRef != null) ...[
+            if (song.defaultKey != null ||
+                song.tempo != null ||
+                song.scriptureRef != null) ...[
               const SizedBox(height: 8),
               Wrap(
                 spacing: 6,
@@ -127,20 +186,32 @@ class SongListCard extends StatelessWidget {
                   if (song.defaultKey != null)
                     SongBadge(
                       text: song.defaultKey!,
-                      bgColor: isDark ? const Color(0xFF4C1D95).withValues(alpha: 0.4) : const Color(0xFFEDE9FE),
-                      textColor: isDark ? const Color(0xFFA78BFA) : const Color(0xFF5B21B6),
+                      bgColor: isDark
+                          ? const Color(0xFF4C1D95).withValues(alpha: 0.4)
+                          : const Color(0xFFEDE9FE),
+                      textColor: isDark
+                          ? const Color(0xFFA78BFA)
+                          : const Color(0xFF5B21B6),
                     ),
                   if (song.tempo != null)
                     SongBadge(
                       text: '♩ ${song.tempo} BPM',
-                      bgColor: isDark ? const Color(0xFF78350F).withValues(alpha: 0.4) : const Color(0xFFFEF3C7),
-                      textColor: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E),
+                      bgColor: isDark
+                          ? const Color(0xFF78350F).withValues(alpha: 0.4)
+                          : const Color(0xFFFEF3C7),
+                      textColor: isDark
+                          ? const Color(0xFFFBBF24)
+                          : const Color(0xFF92400E),
                     ),
                   if (song.scriptureRef != null)
                     SongBadge(
                       text: '📖 ${song.scriptureRef!}',
-                      bgColor: isDark ? const Color(0xFF1F2937) : const Color(0xFFF3F4F6),
-                      textColor: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563),
+                      bgColor: isDark
+                          ? const Color(0xFF1F2937)
+                          : const Color(0xFFF3F4F6),
+                      textColor: isDark
+                          ? const Color(0xFF9CA3AF)
+                          : const Color(0xFF4B5563),
                     ),
                 ],
               ),
@@ -157,70 +228,27 @@ class SongBadge extends StatelessWidget {
   final Color bgColor;
   final Color textColor;
 
-  const SongBadge({super.key, required this.text, required this.bgColor, required this.textColor});
+  const SongBadge({
+    super.key,
+    required this.text,
+    required this.bgColor,
+    required this.textColor,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(6)),
-      child: Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: textColor)),
-    );
-  }
-}
-
-class SongsEmptyState extends StatelessWidget {
-  final String search;
-  final String? category;
-
-  const SongsEmptyState({super.key, required this.search, this.category});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.music_off_outlined, size: 48, color: Colors.grey[400]),
-            const SizedBox(height: 12),
-            Text(
-              search.isNotEmpty
-                  ? '"$search"에 해당하는 찬양이 없습니다.'
-                  : category != null
-                      ? "'$category'으로 시작하는 찬양이 없습니다."
-                      : '찬양이 없습니다.',
-              style: TextStyle(color: Colors.grey[500], fontSize: 14),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(6),
       ),
-    );
-  }
-}
-
-class SongsErrorState extends StatelessWidget {
-  final String message;
-  final VoidCallback onRetry;
-
-  const SongsErrorState({super.key, required this.message, required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline, size: 48, color: Colors.grey[400]),
-            const SizedBox(height: 12),
-            Text('불러오기 실패', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey[600])),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: const Text('다시 시도')),
-          ],
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: textColor,
         ),
       ),
     );

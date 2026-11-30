@@ -8,11 +8,7 @@ class HomeState {
   final List<ContiSummary> recentContis;
   final bool isLoading;
 
-  HomeState({
-    this.verse,
-    this.recentContis = const [],
-    this.isLoading = false,
-  });
+  HomeState({this.verse, this.recentContis = const [], this.isLoading = false});
 
   HomeState copyWith({
     BibleVerse? verse,

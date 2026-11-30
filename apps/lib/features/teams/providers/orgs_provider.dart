@@ -2,33 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api_client.dart';
 import '../models/organization.dart';
+import 'orgs_state.dart';
 
-class OrgsState {
-  final List<Organization> orgs;
-  final bool isLoading;
-  final String? error;
-  final List<PendingInvite> pendingInvites;
-
-  const OrgsState({
-    this.orgs = const [],
-    this.isLoading = false,
-    this.error,
-    this.pendingInvites = const [],
-  });
-
-  OrgsState copyWith({
-    List<Organization>? orgs,
-    bool? isLoading,
-    String? error,
-    List<PendingInvite>? pendingInvites,
-  }) =>
-      OrgsState(
-        orgs: orgs ?? this.orgs,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-        pendingInvites: pendingInvites ?? this.pendingInvites,
-      );
-}
+export 'orgs_state.dart';
 
 class OrgsNotifier extends StateNotifier<OrgsState> {
   OrgsNotifier() : super(const OrgsState(isLoading: true)) {
@@ -54,12 +30,19 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
     }
   }
 
-  Future<Organization?> create({required String name, String? description}) async {
+  Future<Organization?> create({
+    required String name,
+    String? description,
+  }) async {
     try {
-      final res = await dio.post('organizations', data: {
-        'name': name,
-        if (description != null && description.isNotEmpty) 'description': description,
-      });
+      final res = await dio.post(
+        'organizations',
+        data: {
+          'name': name,
+          if (description != null && description.isNotEmpty)
+            'description': description,
+        },
+      );
       final org = Organization.fromJson(res.data as Map<String, dynamic>);
       state = state.copyWith(orgs: [org, ...state.orgs]);
       return org;
@@ -82,7 +65,9 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
   Future<bool> leave(String orgId) async {
     try {
       await dio.delete('organizations/$orgId/leave');
-      state = state.copyWith(orgs: state.orgs.where((o) => o.id != orgId).toList());
+      state = state.copyWith(
+        orgs: state.orgs.where((o) => o.id != orgId).toList(),
+      );
       return true;
     } catch (_) {
       return false;
@@ -92,7 +77,9 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
   Future<bool> remove(String orgId) async {
     try {
       await dio.delete('organizations/$orgId');
-      state = state.copyWith(orgs: state.orgs.where((o) => o.id != orgId).toList());
+      state = state.copyWith(
+        orgs: state.orgs.where((o) => o.id != orgId).toList(),
+      );
       return true;
     } catch (_) {
       return false;
@@ -106,12 +93,16 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
         final org = Organization.fromJson(res.data as Map<String, dynamic>);
         state = state.copyWith(
           orgs: [org, ...state.orgs.where((o) => o.id != org.id)],
-          pendingInvites: state.pendingInvites.where((i) => i.id != inviteId).toList(),
+          pendingInvites: state.pendingInvites
+              .where((i) => i.id != inviteId)
+              .toList(),
         );
       } else {
         await dio.post('organizations/invites/$inviteId/reject');
         state = state.copyWith(
-          pendingInvites: state.pendingInvites.where((i) => i.id != inviteId).toList(),
+          pendingInvites: state.pendingInvites
+              .where((i) => i.id != inviteId)
+              .toList(),
         );
       }
       return true;
@@ -120,19 +111,27 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
     }
   }
 
-  Future<OrgRoom?> createRoom(String orgId, String name, {String? description}) async {
+  Future<OrgRoom?> createRoom(
+    String orgId,
+    String name, {
+    String? description,
+  }) async {
     try {
-      final res = await dio.post('rooms', data: {
-        'orgId': orgId,
-        'name': name,
-        if (description != null && description.isNotEmpty) 'description': description,
-      });
+      final res = await dio.post(
+        'rooms',
+        data: {
+          'orgId': orgId,
+          'name': name,
+          if (description != null && description.isNotEmpty)
+            'description': description,
+        },
+      );
       final room = OrgRoom.fromJson(res.data as Map<String, dynamic>);
       state = state.copyWith(
         orgs: state.orgs
-            .map((o) => o.id == orgId
-                ? o.copyWith(rooms: [...o.rooms, room])
-                : o)
+            .map(
+              (o) => o.id == orgId ? o.copyWith(rooms: [...o.rooms, room]) : o,
+            )
             .toList(),
       );
       return room;
@@ -144,7 +143,8 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
   Future<String?> renameOrg(String orgId, String name) async {
     try {
       final res = await dio.patch<Map<String, dynamic>>(
-        'organizations/$orgId', data: {'name': name},
+        'organizations/$orgId',
+        data: {'name': name},
       );
       final updated = Organization.fromJson(res.data!);
       if (mounted) _updateOrg(orgId, (org) => org.copyWith(name: updated.name));
@@ -157,13 +157,19 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
   Future<String?> renameRoom(String orgId, String roomId, String name) async {
     try {
       final res = await dio.patch<Map<String, dynamic>>(
-        'rooms/$roomId', data: {'name': name},
+        'rooms/$roomId',
+        data: {'name': name},
       );
       final updated = OrgRoom.fromJson(res.data!);
       if (mounted) {
-        _updateOrg(orgId, (org) => org.copyWith(rooms: [
-          for (final room in org.rooms) room.id == roomId ? updated : room,
-        ]));
+        _updateOrg(
+          orgId,
+          (org) => org.copyWith(
+            rooms: [
+              for (final room in org.rooms) room.id == roomId ? updated : room,
+            ],
+          ),
+        );
       }
       return null;
     } catch (error) {
@@ -176,9 +182,13 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
       await dio.delete('rooms/$roomId');
       state = state.copyWith(
         orgs: state.orgs
-            .map((o) => o.id == orgId
-                ? o.copyWith(rooms: o.rooms.where((r) => r.id != roomId).toList())
-                : o)
+            .map(
+              (o) => o.id == orgId
+                  ? o.copyWith(
+                      rooms: o.rooms.where((r) => r.id != roomId).toList(),
+                    )
+                  : o,
+            )
             .toList(),
       );
       return true;
@@ -191,9 +201,14 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
     try {
       await dio.delete('organizations/$orgId/members/$userId');
       if (mounted) {
-        _updateOrg(orgId, (org) => org.copyWith(
-          members: org.members.where((member) => member.userId != userId).toList(),
-        ));
+        _updateOrg(
+          orgId,
+          (org) => org.copyWith(
+            members: org.members
+                .where((member) => member.userId != userId)
+                .toList(),
+          ),
+        );
       }
       return null;
     } catch (error) {
@@ -234,9 +249,7 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
 
   void _updateOrg(String orgId, Organization Function(Organization) update) {
     state = state.copyWith(
-      orgs: [
-        for (final org in state.orgs) org.id == orgId ? update(org) : org,
-      ],
+      orgs: [for (final org in state.orgs) org.id == orgId ? update(org) : org],
     );
   }
 

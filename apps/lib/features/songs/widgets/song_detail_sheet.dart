@@ -6,6 +6,8 @@ import '../models/song.dart';
 import 'song_widgets.dart';
 import 'song_edit_sheet.dart';
 
+part 'song_detail_actions.dart';
+
 class SongDetailSheet extends ConsumerStatefulWidget {
   final Song song;
   const SongDetailSheet({super.key, required this.song});
@@ -25,9 +27,13 @@ class _SongDetailSheetState extends ConsumerState<SongDetailSheet> {
   }
 
   bool _canEdit(AuthState auth) {
-    if (auth.status != AuthStatus.authenticated || auth.user == null) return false;
+    if (auth.status != AuthStatus.authenticated || auth.user == null) {
+      return false;
+    }
     if (auth.user!.role == 'admin') return true;
-    if (_song.createdBy != null && _song.createdBy == auth.user!.id) return true;
+    if (_song.createdBy != null && _song.createdBy == auth.user!.id) {
+      return true;
+    }
     return false;
   }
 
@@ -40,7 +46,10 @@ class _SongDetailSheetState extends ConsumerState<SongDetailSheet> {
         title: const Text('찬양 삭제'),
         content: Text('"${_song.title}"을(를) 삭제하시겠습니까?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('취소')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('취소'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: const Text('삭제', style: TextStyle(color: Colors.red)),
@@ -76,7 +85,9 @@ class _SongDetailSheetState extends ConsumerState<SongDetailSheet> {
     if (url == null || url.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     final opened = await launchSheetUrl(url);
-    if (!opened) messenger.showSnackBar(const SnackBar(content: Text('악보를 열 수 없습니다.')));
+    if (!opened) {
+      messenger.showSnackBar(const SnackBar(content: Text('악보를 열 수 없습니다.')));
+    }
   }
 
   @override
@@ -99,8 +110,12 @@ class _SongDetailSheetState extends ConsumerState<SongDetailSheet> {
           children: [
             Container(
               margin: const EdgeInsets.only(top: 12, bottom: 4),
-              width: 36, height: 4,
-              decoration: BoxDecoration(color: cs.outline.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(2)),
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: cs.outline.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 16, 0),
@@ -111,102 +126,113 @@ class _SongDetailSheetState extends ConsumerState<SongDetailSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(_song.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                        Text(
+                          _song.title,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         if (_song.artist != null) ...[
                           const SizedBox(height: 2),
-                          Text(_song.artist!, style: TextStyle(fontSize: 14, color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280))),
+                          Text(
+                            _song.artist!,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: isDark
+                                  ? const Color(0xFF9CA3AF)
+                                  : const Color(0xFF6B7280),
+                            ),
+                          ),
                         ],
                       ],
                     ),
                   ),
-                  IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.close, color: Colors.grey[500])),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: Icon(Icons.close, color: Colors.grey[500]),
+                  ),
                 ],
               ),
             ),
-            if (_song.defaultKey != null || _song.tempo != null || _song.scriptureRef != null)
+            if (_song.defaultKey != null ||
+                _song.tempo != null ||
+                _song.scriptureRef != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
                 child: Wrap(
-                  spacing: 8, runSpacing: 6,
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
                     if (_song.defaultKey != null)
-                      SongBadge(text: _song.defaultKey!, bgColor: isDark ? const Color(0xFF4C1D95).withValues(alpha: 0.4) : const Color(0xFFEDE9FE), textColor: isDark ? const Color(0xFFA78BFA) : const Color(0xFF5B21B6)),
+                      SongBadge(
+                        text: _song.defaultKey!,
+                        bgColor: isDark
+                            ? const Color(0xFF4C1D95).withValues(alpha: 0.4)
+                            : const Color(0xFFEDE9FE),
+                        textColor: isDark
+                            ? const Color(0xFFA78BFA)
+                            : const Color(0xFF5B21B6),
+                      ),
                     if (_song.tempo != null)
-                      SongBadge(text: '♩ ${_song.tempo} BPM', bgColor: isDark ? const Color(0xFF78350F).withValues(alpha: 0.4) : const Color(0xFFFEF3C7), textColor: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E)),
+                      SongBadge(
+                        text: '♩ ${_song.tempo} BPM',
+                        bgColor: isDark
+                            ? const Color(0xFF78350F).withValues(alpha: 0.4)
+                            : const Color(0xFFFEF3C7),
+                        textColor: isDark
+                            ? const Color(0xFFFBBF24)
+                            : const Color(0xFF92400E),
+                      ),
                     if (_song.scriptureRef != null)
-                      SongBadge(text: '📖 ${_song.scriptureRef!}', bgColor: isDark ? const Color(0xFF1F2937) : const Color(0xFFF3F4F6), textColor: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563)),
+                      SongBadge(
+                        text: '📖 ${_song.scriptureRef!}',
+                        bgColor: isDark
+                            ? const Color(0xFF1F2937)
+                            : const Color(0xFFF3F4F6),
+                        textColor: isDark
+                            ? const Color(0xFF9CA3AF)
+                            : const Color(0xFF4B5563),
+                      ),
                   ],
                 ),
               ),
-            Divider(height: 24, indent: 20, endIndent: 20, color: cs.outline.withValues(alpha: 0.3)),
+            Divider(
+              height: 24,
+              indent: 20,
+              endIndent: 20,
+              color: cs.outline.withValues(alpha: 0.3),
+            ),
             Expanded(
               child: _song.lyrics != null
                   ? ListView(
                       controller: controller,
                       padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
                       children: [
-                        Text('가사', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: Colors.grey[500])),
-                        const SizedBox(height: 8),
-                        Text(_song.lyrics!, style: const TextStyle(fontSize: 14, height: 1.8)),
-                      ],
-                    )
-                  : Center(child: Text('등록된 가사가 없습니다.', style: TextStyle(color: Colors.grey[500], fontSize: 14))),
-            ),
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_song.sheetMusicUrl != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: () => _openSheetMusic(context),
-                            icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                            label: const Text('악보 보기'),
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              side: BorderSide(color: cs.outline.withValues(alpha: 0.5)),
-                            ),
+                        Text(
+                          '가사',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.2,
+                            color: Colors.grey[500],
                           ),
                         ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _song.lyrics!,
+                          style: const TextStyle(fontSize: 14, height: 1.8),
+                        ),
+                      ],
+                    )
+                  : Center(
+                      child: Text(
+                        '등록된 가사가 없습니다.',
+                        style: TextStyle(color: Colors.grey[500], fontSize: 14),
                       ),
-                    if (canEdit)
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () => _openEdit(context),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                side: BorderSide(color: cs.outline.withValues(alpha: 0.5)),
-                              ),
-                              child: const Text('수정'),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: _deleting ? null : () => _delete(context),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                foregroundColor: Colors.red,
-                                side: BorderSide(color: Colors.red.withValues(alpha: 0.4)),
-                              ),
-                              child: _deleting
-                                  ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                                  : const Text('삭제'),
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
+                    ),
             ),
+            _buildActions(context, cs, canEdit),
           ],
         ),
       ),

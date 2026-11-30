@@ -24,15 +24,15 @@ class Song {
   });
 
   factory Song.fromJson(Map<String, dynamic> json) => Song(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        artist: json['artist'] as String?,
-        defaultKey: json['defaultKey'] as String?,
-        tempo: (json['tempo'] as num?)?.toInt(),
-        lyrics: json['lyrics'] as String?,
-        scriptureRef: json['scriptureRef'] as String?,
-        sheetMusicUrl: json['sheetMusicUrl'] as String?,
-        isPublic: json['isPublic'] as bool? ?? true,
-        createdBy: json['createdBy'] as String?,
-      );
+    id: json['id'] as String,
+    title: json['title'] as String,
+    artist: json['artist'] as String?,
+    defaultKey: json['defaultKey'] as String?,
+    tempo: (json['tempo'] as num?)?.toInt(),
+    lyrics: json['lyrics'] as String?,
+    scriptureRef: json['scriptureRef'] as String?,
+    sheetMusicUrl: json['sheetMusicUrl'] as String?,
+    isPublic: json['isPublic'] as bool? ?? true,
+    createdBy: json['createdBy'] as String?,
+  );
 }

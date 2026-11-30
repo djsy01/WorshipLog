@@ -122,11 +122,8 @@ class _TeamMembersScreenState extends ConsumerState<TeamMembersScreen> {
             )
           : ListView.builder(
               itemCount: members.length,
-              itemBuilder: (context, index) => _memberTile(
-                members[index],
-                userId: userId,
-                myRole: org!.roleOf(userId),
-              ),
+              itemBuilder: (context, index) =>
+                  _memberTile(members[index], userId: userId, org: org!),
             ),
     );
   }
@@ -134,22 +131,17 @@ class _TeamMembersScreenState extends ConsumerState<TeamMembersScreen> {
   Widget _memberTile(
     OrgMember member, {
     required String userId,
-    required String myRole,
+    required Organization org,
   }) {
     final isMe = member.userId == userId;
-    final canTarget = !isMe && member.role != 'leader';
-    final canChangeRole = canTarget && myRole == 'leader';
-    final canKick =
-        canChangeRole ||
-        (canTarget && myRole == 'sub_leader' && member.role == 'member');
+    final permissions = org.memberPermissions(userId, member);
     final actions = [
-      if (canChangeRole) ...[
+      if (permissions.toggleSubLeader)
         member.role == 'sub_leader'
             ? _MemberAction.revoke
             : _MemberAction.grant,
-        _MemberAction.transfer,
-      ],
-      if (canKick) _MemberAction.kick,
+      if (permissions.transfer) _MemberAction.transfer,
+      if (permissions.kick) _MemberAction.kick,
     ];
     return ListTile(
       title: Text(isMe ? '${member.name} (나)' : member.name),

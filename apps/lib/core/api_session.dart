@@ -21,6 +21,7 @@ class ApiSession {
       if (identical(_pendingRefresh, pending)) _pendingRefresh = null;
     }
   }
+
   String? _subject(String token) {
     try {
       final payload = base64Url.normalize(token.split('.')[1]);

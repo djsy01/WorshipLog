@@ -14,6 +14,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  String? _validationError;
   bool _loading = false;
   bool _obscure = true;
 
@@ -27,16 +28,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _login() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    if (email.isEmpty || password.isEmpty) return;
+    if (email.isEmpty || password.isEmpty) {
+      setState(() => _validationError = '이메일과 비밀번호를 입력해 주세요.');
+      return;
+    }
 
-    setState(() => _loading = true);
+    setState(() {
+      _validationError = null;
+      _loading = true;
+    });
     await ref.read(authProvider.notifier).login(email, password);
     if (mounted) setState(() => _loading = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final error = ref.watch(authProvider).error;
+    final authError = ref.watch(authProvider).error;
+    final error = _validationError ?? authError;
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -91,7 +99,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         style: TextStyle(fontSize: 14, color: cs.onSurface),
-                        decoration: const InputDecoration(hintText: 'you@example.com'),
+                        decoration: const InputDecoration(
+                          hintText: 'you@example.com',
+                        ),
                       ),
                       const SizedBox(height: 14),
                       _Label('비밀번호'),
@@ -106,25 +116,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           hintText: '••••••••',
                           suffixIcon: IconButton(
                             icon: Icon(
-                              _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                              _obscure
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
                               size: 18,
                               color: cs.onSurface.withValues(alpha: 0.5),
                             ),
-                            onPressed: () => setState(() => _obscure = !_obscure),
+                            onPressed: () =>
+                                setState(() => _obscure = !_obscure),
                           ),
                         ),
                       ),
                       if (error != null) ...[
                         const SizedBox(height: 12),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
                             color: cs.errorContainer,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             error,
-                            style: TextStyle(fontSize: 13, color: cs.onErrorContainer),
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: cs.onErrorContainer,
+                            ),
                           ),
                         ),
                       ],

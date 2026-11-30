@@ -31,24 +31,28 @@ class ContisScreen extends ConsumerWidget {
       body: state.isLoading
           ? const Center(child: CircularProgressIndicator())
           : state.error != null && state.contis.isEmpty
-              ? _ErrorState(
-                  message: state.error!,
-                  onRetry: () => ref.read(contisProvider.notifier).load(),
-                )
-              : RefreshIndicator(
-                  onRefresh: () => ref.read(contisProvider.notifier).load(),
-                  child: state.contis.isEmpty
-                      ? _EmptyState(onCreateTap: () => _showCreateDialog(context, ref))
-                      : ListView.separated(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: state.contis.length,
-                          separatorBuilder: (context, i) => const SizedBox(height: 10),
-                          itemBuilder: (context, i) => _ContiCard(
-                            conti: state.contis[i],
-                            onDelete: () => _confirmDelete(context, ref, state.contis[i]),
-                          ),
-                        ),
-                ),
+          ? _ErrorState(
+              message: state.error!,
+              onRetry: () => ref.read(contisProvider.notifier).load(),
+            )
+          : RefreshIndicator(
+              onRefresh: () => ref.read(contisProvider.notifier).load(),
+              child: state.contis.isEmpty
+                  ? _EmptyState(
+                      onCreateTap: () => _showCreateDialog(context, ref),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: state.contis.length,
+                      separatorBuilder: (context, i) =>
+                          const SizedBox(height: 10),
+                      itemBuilder: (context, i) => _ContiCard(
+                        conti: state.contis[i],
+                        onDelete: () =>
+                            _confirmDelete(context, ref, state.contis[i]),
+                      ),
+                    ),
+            ),
     );
   }
 
@@ -61,14 +65,21 @@ class ContisScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context, WidgetRef ref, Conti conti) async {
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    Conti conti,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('콘티 삭제'),
         content: Text('"${conti.title}"을 삭제할까요?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('취소')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
@@ -103,7 +114,11 @@ class _ContiCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: cs.outline.withValues(alpha: 0.3)),
           boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8, offset: const Offset(0, 2)),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
           ],
         ),
         child: Row(
@@ -114,7 +129,10 @@ class _ContiCard extends StatelessWidget {
                 children: [
                   Text(
                     conti.title,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -129,23 +147,36 @@ class _ContiCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (conti.description != null && conti.description!.isNotEmpty) ...[
+                  if (conti.description != null &&
+                      conti.description!.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
                       conti.description!,
-                      style: TextStyle(fontSize: 13, color: cs.onSurface.withValues(alpha: 0.5)),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: cs.onSurface.withValues(alpha: 0.5),
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
                   const SizedBox(height: 8),
-                  Text('찬양 ${conti.songCount}곡',
-                      style: TextStyle(fontSize: 12, color: cs.onSurface.withValues(alpha: 0.4))),
+                  Text(
+                    '찬양 ${conti.songCount}곡',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: cs.onSurface.withValues(alpha: 0.4),
+                    ),
+                  ),
                 ],
               ),
             ),
             IconButton(
-              icon: Icon(Icons.delete_outline, size: 20, color: cs.onSurface.withValues(alpha: 0.3)),
+              icon: Icon(
+                Icons.delete_outline,
+                size: 20,
+                color: cs.onSurface.withValues(alpha: 0.3),
+              ),
               onPressed: onDelete,
             ),
           ],
@@ -170,9 +201,20 @@ class _ErrorState extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, size: 48, color: Colors.red[300]),
             const SizedBox(height: 12),
-            Text('불러오기 실패', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.red[400])),
+            Text(
+              '불러오기 실패',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.red[400],
+              ),
+            ),
             const SizedBox(height: 8),
-            Text(message, style: TextStyle(fontSize: 12, color: Colors.grey[500]), textAlign: TextAlign.center),
+            Text(
+              message,
+              style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 20),
             FilledButton.icon(
               onPressed: onRetry,
@@ -198,12 +240,20 @@ class _EmptyState extends StatelessWidget {
         children: [
           const Text('📋', style: TextStyle(fontSize: 48)),
           const SizedBox(height: 12),
-          Text('아직 콘티가 없습니다.', style: TextStyle(color: Colors.grey[500], fontSize: 15)),
+          Text(
+            '아직 콘티가 없습니다.',
+            style: TextStyle(color: Colors.grey[500], fontSize: 15),
+          ),
           const SizedBox(height: 12),
           TextButton(
             onPressed: onCreateTap,
-            child: const Text('첫 번째 콘티 만들기',
-                style: TextStyle(color: Color(0xFF7C3AED), fontWeight: FontWeight.w600)),
+            child: const Text(
+              '첫 번째 콘티 만들기',
+              style: TextStyle(
+                color: Color(0xFF7C3AED),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ],
       ),

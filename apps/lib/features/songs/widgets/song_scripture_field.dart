@@ -67,18 +67,19 @@ class _SongScriptureFieldState extends ConsumerState<SongScriptureField> {
               ? const Text('검색 결과가 없습니다.')
               : ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 180),
-                  child: ListView.builder(
+                  child: SingleChildScrollView(
                     primary: false,
-                    shrinkWrap: true,
-                    itemCount: verses.length,
-                    itemBuilder: (_, index) {
-                      final verse = verses[index];
-                      return ListTile(
-                        title: Text(verse.reference),
-                        subtitle: Text(verse.content),
-                        onTap: () => _select(verse),
-                      );
-                    },
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final verse in verses)
+                          ListTile(
+                            title: Text(verse.reference),
+                            subtitle: Text(verse.content),
+                            onTap: () => _select(verse),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
         );

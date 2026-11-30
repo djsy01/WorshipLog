@@ -47,6 +47,7 @@ class TokenStorage {
     _pendingWrite = next.then<void>((_) {}, onError: (Object _) {});
     return next;
   }
+
   static Future<void> _saveTokens(String access, String refresh) async {
     await _storage.write(key: _refreshKey, value: refresh);
     await _storage.write(key: _accessKey, value: access);

@@ -57,21 +57,22 @@ class _SpotifySongSearchState extends ConsumerState<SpotifySongSearch> {
         ? const Text('검색 결과가 없습니다.')
         : ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 180),
-            child: ListView.builder(
+            child: SingleChildScrollView(
               primary: false,
-              shrinkWrap: true,
-              itemCount: tracks.length,
-              itemBuilder: (_, index) {
-                final track = tracks[index];
-                return ListTile(
-                  title: Text(track.title),
-                  subtitle: Text(track.artist),
-                  trailing: track.tempo == null || track.tempo == 0
-                      ? null
-                      : Text('${track.tempo} BPM'),
-                  onTap: () => _select(track),
-                );
-              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final track in tracks)
+                    ListTile(
+                      title: Text(track.title),
+                      subtitle: Text(track.artist),
+                      trailing: track.tempo == null || track.tempo == 0
+                          ? null
+                          : Text('${track.tempo} BPM'),
+                      onTap: () => _select(track),
+                    ),
+                ],
+              ),
             ),
           ),
   );

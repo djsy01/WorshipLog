@@ -35,7 +35,9 @@ class HomeVerseCard extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.5,
-                    color: isDark ? const Color(0xFF8B5CF6) : const Color(0xFF5B21B6),
+                    color: isDark
+                        ? const Color(0xFF8B5CF6)
+                        : const Color(0xFF5B21B6),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -54,7 +56,9 @@ class HomeVerseCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? const Color(0xFFA78BFA) : const Color(0xFF7C3AED),
+                    color: isDark
+                        ? const Color(0xFFA78BFA)
+                        : const Color(0xFF7C3AED),
                   ),
                 ),
               ],
@@ -83,9 +87,9 @@ class _VerseSkeleton extends StatelessWidget {
   }
 
   BoxDecoration _deco() => BoxDecoration(
-        color: const Color(0xFF7C3AED).withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(4),
-      );
+    color: const Color(0xFF7C3AED).withValues(alpha: 0.15),
+    borderRadius: BorderRadius.circular(4),
+  );
 }
 
 class HomeQuickActions extends ConsumerWidget {
@@ -151,7 +155,10 @@ class _QuickActionButton extends StatelessWidget {
           children: [
             Text(icon, style: const TextStyle(fontSize: 28)),
             const SizedBox(height: 6),
-            Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
             const SizedBox(height: 2),
             Text(
               desc,
@@ -188,7 +195,10 @@ class HomeRecentContis extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('최근 콘티', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              const Text(
+                '최근 콘티',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+              ),
               TextButton(
                 onPressed: () =>
                     ref.read(shellTabProvider.notifier).state = contisTabIndex,
@@ -238,7 +248,10 @@ class _ContiItem extends StatelessWidget {
                 children: [
                   Text(
                     conti.title,
-                    style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -251,7 +264,10 @@ class _ContiItem extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text('${conti.songCount}곡', style: TextStyle(fontSize: 13, color: Colors.grey[500])),
+            Text(
+              '${conti.songCount}곡',
+              style: TextStyle(fontSize: 13, color: Colors.grey[500]),
+            ),
           ],
         ),
       ),

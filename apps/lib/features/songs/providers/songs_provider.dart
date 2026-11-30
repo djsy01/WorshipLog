@@ -102,10 +102,7 @@ class SongsNotifier extends StateNotifier<SongsState> {
       state = state.copyWith(songs: songs, isLoading: false);
     } catch (_) {
       if (!mounted || requestId != _requestId) return;
-      state = state.copyWith(
-        isLoading: false,
-        error: '찬양 목록을 불러오지 못했습니다.',
-      );
+      state = state.copyWith(isLoading: false, error: '찬양 목록을 불러오지 못했습니다.');
     }
   }
 

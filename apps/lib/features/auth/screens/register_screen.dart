@@ -15,6 +15,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  String? _validationError;
   bool _loading = false;
   bool _obscure = true;
 
@@ -30,10 +31,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    if (name.isEmpty || email.isEmpty || password.isEmpty) return;
+    if (name.isEmpty || email.isEmpty || password.isEmpty) {
+      setState(() => _validationError = '이름, 이메일, 비밀번호를 입력해 주세요.');
+      return;
+    }
 
-    setState(() => _loading = true);
-    final success = await ref.read(authProvider.notifier).register(email, password, name);
+    setState(() {
+      _validationError = null;
+      _loading = true;
+    });
+    final success = await ref
+        .read(authProvider.notifier)
+        .register(email, password, name);
     if (mounted) {
       setState(() => _loading = false);
       if (success) _showVerificationDialog();
@@ -62,7 +71,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final error = ref.watch(authProvider).error;
+    final authError = ref.watch(authProvider).error;
+    final error = _validationError ?? authError;
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -128,7 +138,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       style: TextStyle(fontSize: 14, color: cs.onSurface),
-                      decoration: const InputDecoration(hintText: 'you@example.com'),
+                      decoration: const InputDecoration(
+                        hintText: 'you@example.com',
+                      ),
                     ),
                     const SizedBox(height: 14),
                     _Label('비밀번호'),
@@ -143,7 +155,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         hintText: '••••••••',
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                            _obscure
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
                             size: 18,
                             color: cs.onSurface.withValues(alpha: 0.5),
                           ),
@@ -154,14 +168,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     if (error != null) ...[
                       const SizedBox(height: 12),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: cs.errorContainer,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           error,
-                          style: TextStyle(fontSize: 13, color: cs.onErrorContainer),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: cs.onErrorContainer,
+                          ),
                         ),
                       ),
                     ],

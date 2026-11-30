@@ -132,7 +132,9 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _searchCtrl.text != state.search) {
           _searchCtrl.text = state.search;
-          _searchCtrl.selection = TextSelection.collapsed(offset: state.search.length);
+          _searchCtrl.selection = TextSelection.collapsed(
+            offset: state.search.length,
+          );
         }
       });
     }
@@ -144,7 +146,10 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
             padding: const EdgeInsets.all(10),
             child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
           ),
-          title: const Text('찬양 검색', style: TextStyle(fontWeight: FontWeight.bold)),
+          title: const Text(
+            '찬양 검색',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           centerTitle: true,
           automaticallyImplyLeading: false,
           actions: [
@@ -170,8 +175,15 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
               prefixIcon: Icon(Icons.search, size: 20, color: Colors.grey[500]),
               suffixIcon: state.search.isNotEmpty
                   ? IconButton(
-                      icon: Icon(Icons.close, size: 18, color: Colors.grey[500]),
-                      onPressed: () { _searchCtrl.clear(); _onSearchChanged(''); },
+                      icon: Icon(
+                        Icons.close,
+                        size: 18,
+                        color: Colors.grey[500],
+                      ),
+                      onPressed: () {
+                        _searchCtrl.clear();
+                        _onSearchChanged('');
+                      },
                     )
                   : null,
             ),
@@ -183,28 +195,40 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             children: [
-              SongCategoryChip(label: '전체', selected: state.selectedCategory == null, onTap: () => ref.read(songsProvider.notifier).setCategory(null)),
+              SongCategoryChip(
+                label: '전체',
+                selected: state.selectedCategory == null,
+                onTap: () => ref.read(songsProvider.notifier).setCategory(null),
+              ),
               const SizedBox(width: 6),
               const SongCategoryDivider(),
               const SizedBox(width: 6),
-              ...kKoChars.map((c) => Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: SongCategoryChip(
-                  label: c,
-                  selected: state.selectedCategory == c,
-                  onTap: () => ref.read(songsProvider.notifier).setCategory(state.selectedCategory == c ? null : c),
+              ...kKoChars.map(
+                (c) => Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: SongCategoryChip(
+                    label: c,
+                    selected: state.selectedCategory == c,
+                    onTap: () => ref
+                        .read(songsProvider.notifier)
+                        .setCategory(state.selectedCategory == c ? null : c),
+                  ),
                 ),
-              )),
+              ),
               const SongCategoryDivider(),
               const SizedBox(width: 6),
-              ...kEnChars.map((c) => Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: SongCategoryChip(
-                  label: c,
-                  selected: state.selectedCategory == c,
-                  onTap: () => ref.read(songsProvider.notifier).setCategory(state.selectedCategory == c ? null : c),
+              ...kEnChars.map(
+                (c) => Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: SongCategoryChip(
+                    label: c,
+                    selected: state.selectedCategory == c,
+                    onTap: () => ref
+                        .read(songsProvider.notifier)
+                        .setCategory(state.selectedCategory == c ? null : c),
+                  ),
                 ),
-              )),
+              ),
             ],
           ),
         ),

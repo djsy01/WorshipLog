@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'firebase_options.dart';
 import 'package:go_router/go_router.dart';
 import 'core/notification_service.dart';
+import 'features/auth/auth_redirect.dart';
 import 'features/auth/providers/auth_provider.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/auth/screens/register_screen.dart';
@@ -22,16 +23,28 @@ ThemeData _buildTheme(Brightness brightness) {
       brightness: brightness,
       primary: _violet,
       onPrimary: Colors.white,
-      primaryContainer: isDark ? const Color(0xFF4C1D95) : const Color(0xFFEDE9FE),
-      onPrimaryContainer: isDark ? const Color(0xFFEDE9FE) : const Color(0xFF4C1D95),
+      primaryContainer: isDark
+          ? const Color(0xFF4C1D95)
+          : const Color(0xFFEDE9FE),
+      onPrimaryContainer: isDark
+          ? const Color(0xFFEDE9FE)
+          : const Color(0xFF4C1D95),
       secondary: _violet,
       onSecondary: Colors.white,
-      secondaryContainer: isDark ? const Color(0xFF4C1D95) : const Color(0xFFEDE9FE),
-      onSecondaryContainer: isDark ? const Color(0xFFEDE9FE) : const Color(0xFF4C1D95),
+      secondaryContainer: isDark
+          ? const Color(0xFF4C1D95)
+          : const Color(0xFFEDE9FE),
+      onSecondaryContainer: isDark
+          ? const Color(0xFFEDE9FE)
+          : const Color(0xFF4C1D95),
       error: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
       onError: Colors.white,
-      errorContainer: isDark ? const Color(0xFF450A0A) : const Color(0xFFFEF2F2),
-      onErrorContainer: isDark ? const Color(0xFFFCA5A5) : const Color(0xFF991B1B),
+      errorContainer: isDark
+          ? const Color(0xFF450A0A)
+          : const Color(0xFFFEF2F2),
+      onErrorContainer: isDark
+          ? const Color(0xFFFCA5A5)
+          : const Color(0xFF991B1B),
       surface: isDark ? const Color(0xFF111827) : const Color(0xFFF9FAFB),
       onSurface: isDark ? Colors.white : const Color(0xFF111827),
       surfaceContainerHighest: isDark ? const Color(0xFF1F2937) : Colors.white,
@@ -80,7 +93,9 @@ ThemeData _buildTheme(Brightness brightness) {
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
     ),
-    scaffoldBackgroundColor: isDark ? const Color(0xFF111827) : const Color(0xFFF9FAFB),
+    scaffoldBackgroundColor: isDark
+        ? const Color(0xFF111827)
+        : const Color(0xFFF9FAFB),
   );
 }
 
@@ -101,23 +116,10 @@ class WorshipLogApp extends ConsumerWidget {
 
     final router = GoRouter(
       initialLocation: '/home',
-      redirect: (context, state) {
-        final isAuth = authState.status == AuthStatus.authenticated;
-        final isUnknown = authState.status == AuthStatus.unknown;
-        final isAuthRoute =
-            state.matchedLocation == '/login' ||
-            state.matchedLocation == '/register';
-
-        if (isUnknown) return '/splash';
-        if (!isAuth && !isAuthRoute) return '/login';
-        if (isAuth && isAuthRoute) return '/home';
-        return null;
-      },
+      redirect: (_, state) =>
+          authRedirect(authState.status, state.matchedLocation),
       routes: [
-        GoRoute(
-          path: '/splash',
-          builder: (ctx, s) => const _SplashScreen(),
-        ),
+        GoRoute(path: '/splash', builder: (ctx, s) => const _SplashScreen()),
         GoRoute(path: '/login', builder: (ctx, s) => const LoginScreen()),
         GoRoute(path: '/register', builder: (ctx, s) => const RegisterScreen()),
         GoRoute(path: '/home', builder: (ctx, s) => const ShellScreen()),
@@ -145,8 +147,6 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: CircularProgressIndicator()),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }
