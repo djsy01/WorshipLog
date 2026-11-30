@@ -3,6 +3,8 @@ import '../../../core/api_client.dart';
 import '../../songs/widgets/song_create_dialog.dart';
 import '../../songs/widgets/song_widgets.dart' show kSongKeys;
 
+part 'add_song_options.dart';
+
 class AddSongSheet extends StatefulWidget {
   final String contiId;
   final Set<String> addedSongIds;
@@ -129,27 +131,7 @@ class _AddSongSheetState extends State<AddSongSheet> {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              children: [
-                const Text(
-                  '찬양 추가',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                const Spacer(),
-                TextButton.icon(
-                  onPressed: () => _showCreateSong(),
-                  icon: const Icon(Icons.add, size: 16),
-                  label: const Text('새 찬양 등록', style: TextStyle(fontSize: 13)),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-          ),
+          _buildSheetHeader(context),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: TextField(
@@ -259,78 +241,10 @@ class _AddSongSheetState extends State<AddSongSheet> {
                   ),
           ),
           if (_selected != null)
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: cs.outline.withValues(alpha: 0.2)),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '"${_selected!['title']}" 설정',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: cs.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _selectedKey.isEmpty
-                              ? ''
-                              : _selectedKey,
-                          decoration: InputDecoration(
-                            labelText: '키',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                          ),
-                          items: [
-                            DropdownMenuItem(
-                              value: '',
-                              child: Text(
-                                '기본 (${_selected!['defaultKey'] ?? '없음'})',
-                              ),
-                            ),
-                            ...kSongKeys.map(
-                              (k) => DropdownMenuItem(value: k, child: Text(k)),
-                            ),
-                          ],
-                          onChanged: (v) =>
-                              setState(() => _selectedKey = v ?? ''),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextField(
-                          decoration: InputDecoration(
-                            labelText: '송폼',
-                            hintText: '예) 간주 후 반복',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                          ),
-                          onChanged: (v) => setState(() => _note = v),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+            _buildSongOptions(
+              cs,
+              (value) => setState(() => _selectedKey = value ?? ''),
+              (value) => setState(() => _note = value),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
