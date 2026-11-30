@@ -42,7 +42,9 @@ class _ContiCreateSheetState extends ConsumerState<ContiCreateSheet> {
         ? '${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}'
         : null;
 
-    final conti = await widget.ref.read(contisProvider.notifier).create(
+    final conti = await widget.ref
+        .read(contisProvider.notifier)
+        .create(
           title: title,
           description: _descController.text.trim(),
           worshipDate: dateStr,
@@ -51,9 +53,9 @@ class _ContiCreateSheetState extends ConsumerState<ContiCreateSheet> {
     if (mounted) {
       Navigator.pop(context);
       if (conti == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('콘티 생성에 실패했습니다.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('콘티 생성에 실패했습니다.')));
       }
     }
   }
@@ -66,14 +68,18 @@ class _ContiCreateSheetState extends ConsumerState<ContiCreateSheet> {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottom),
-      decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(24)),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
             child: Container(
-              width: 40, height: 4,
+              width: 40,
+              height: 4,
               margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
                 color: cs.outline.withValues(alpha: 0.3),
@@ -81,8 +87,12 @@ class _ContiCreateSheetState extends ConsumerState<ContiCreateSheet> {
               ),
             ),
           ),
-          Text('새 콘티 만들기',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+          Text(
+            '새 콘티 만들기',
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 16),
           TextField(
             controller: _titleController,
@@ -90,8 +100,13 @@ class _ContiCreateSheetState extends ConsumerState<ContiCreateSheet> {
             decoration: InputDecoration(
               labelText: '제목 *',
               hintText: '예) 3월 둘째 주 주일 예배',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -106,7 +121,11 @@ class _ContiCreateSheetState extends ConsumerState<ContiCreateSheet> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.calendar_today_outlined, size: 18, color: cs.onSurface.withValues(alpha: 0.5)),
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 18,
+                    color: cs.onSurface.withValues(alpha: 0.5),
+                  ),
                   const SizedBox(width: 10),
                   Text(
                     _selectedDate != null
@@ -114,14 +133,20 @@ class _ContiCreateSheetState extends ConsumerState<ContiCreateSheet> {
                         : '예배 날짜 선택',
                     style: TextStyle(
                       fontSize: 14,
-                      color: _selectedDate != null ? cs.onSurface : cs.onSurface.withValues(alpha: 0.4),
+                      color: _selectedDate != null
+                          ? cs.onSurface
+                          : cs.onSurface.withValues(alpha: 0.4),
                     ),
                   ),
                   if (_selectedDate != null) ...[
                     const Spacer(),
                     GestureDetector(
                       onTap: () => setState(() => _selectedDate = null),
-                      child: Icon(Icons.clear, size: 16, color: cs.onSurface.withValues(alpha: 0.4)),
+                      child: Icon(
+                        Icons.clear,
+                        size: 16,
+                        color: cs.onSurface.withValues(alpha: 0.4),
+                      ),
                     ),
                   ],
                 ],
@@ -135,8 +160,13 @@ class _ContiCreateSheetState extends ConsumerState<ContiCreateSheet> {
             decoration: InputDecoration(
               labelText: '메모',
               hintText: '예배에 대한 간단한 메모',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
             ),
           ),
           const SizedBox(height: 20),
@@ -147,7 +177,9 @@ class _ContiCreateSheetState extends ConsumerState<ContiCreateSheet> {
                   onPressed: () => Navigator.pop(context),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: const Text('취소'),
                 ),
@@ -155,14 +187,25 @@ class _ContiCreateSheetState extends ConsumerState<ContiCreateSheet> {
               const SizedBox(width: 10),
               Expanded(
                 child: FilledButton(
-                  onPressed: _saving || _titleController.text.trim().isEmpty ? null : _submit,
+                  onPressed: _saving || _titleController.text.trim().isEmpty
+                      ? null
+                      : _submit,
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF7C3AED),
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: _saving
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Text('만들기'),
                 ),
               ),

@@ -35,7 +35,10 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
   }
 
   Future<void> _load() async {
-    setState(() { _loading = true; _error = null; });
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final res = await dio.get('contis/${widget.contiId}');
       if (!mounted) return;
@@ -45,7 +48,10 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() { _error = e.toString(); _loading = false; });
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+      });
     }
   }
 
@@ -55,7 +61,10 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
       await _load();
       ref.invalidate(contisProvider);
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('삭제에 실패했습니다.')));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('삭제에 실패했습니다.')));
     }
   }
 
@@ -89,7 +98,10 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
     try {
       await shareContiPdf(conti);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('PDF 공유 실패: $e')));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('PDF 공유 실패: $e')));
     } finally {
       if (mounted) setState(() => _sharingPdf = false);
     }
@@ -121,7 +133,10 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
       builder: (_) => EditContiInfoSheet(
         contiId: widget.contiId,
         conti: _conti!,
-        onSaved: () async { await _load(); ref.invalidate(contisProvider); },
+        onSaved: () async {
+          await _load();
+          ref.invalidate(contisProvider);
+        },
       ),
     );
   }
@@ -134,7 +149,10 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
       builder: (_) => AddSongSheet(
         contiId: widget.contiId,
         addedSongIds: _conti?.songs.map((s) => s.songId).toSet() ?? {},
-        onAdded: () async { await _load(); ref.invalidate(contisProvider); },
+        onAdded: () async {
+          await _load();
+          ref.invalidate(contisProvider);
+        },
       ),
     );
   }
@@ -142,10 +160,14 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
   Future<void> _clone() async {
     setState(() => _cloning = true);
     try {
-      final cloned = await ref.read(contisProvider.notifier).clone(widget.contiId);
+      final cloned = await ref
+          .read(contisProvider.notifier)
+          .clone(widget.contiId);
       if (!mounted) return;
       if (cloned == null) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('복제에 실패했습니다.')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('복제에 실패했습니다.')));
       } else {
         context.go('/contis/${cloned.id}');
       }
@@ -161,7 +183,10 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
         title: const Text('찬양 제거'),
         content: Text('"${item.song.title}"을 목록에서 제거할까요?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('취소')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
@@ -201,14 +226,21 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
                   fit: BoxFit.contain,
                 ),
               ),
-        title: const Text('콘티 편집', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          '콘티 편집',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         centerTitle: true,
         actions: [
           if (_conti != null && !isOwner)
             _cloning
                 ? const Padding(
                     padding: EdgeInsets.all(14),
-                    child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
                   )
                 : IconButton(
                     icon: const Icon(Icons.copy_outlined),
@@ -219,69 +251,92 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
             _sharingPdf
                 ? const Padding(
                     padding: EdgeInsets.all(14),
-                    child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
                   )
-                : IconButton(icon: const Icon(Icons.share_outlined), tooltip: 'PDF 공유', onPressed: _sharePdf),
+                : IconButton(
+                    icon: const Icon(Icons.share_outlined),
+                    tooltip: 'PDF 공유',
+                    onPressed: _sharePdf,
+                  ),
         ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Center(child: Text(_error!, style: TextStyle(color: cs.error)))
-              : RefreshIndicator(
-                  onRefresh: _load,
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      ContiInfoCard(conti: _conti!, onEdit: _showEditInfo, cs: cs),
-                      if (canShowShare && conti != null)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            icon: const Icon(Icons.forum_outlined),
-                            label: const Text('팀 채팅방에 공유'),
-                            onPressed: () => _showRoomShare(conti, myUserId),
-                          ),
-                        ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('찬양 목록 (${_conti!.songs.length}곡)', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-                          FilledButton.icon(
-                            onPressed: _showAddSong,
-                            icon: const Icon(Icons.add, size: 16),
-                            label: const Text('추가'),
-                            style: FilledButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                              textStyle: const TextStyle(fontSize: 13),
-                            ),
-                          ),
-                        ],
+          ? Center(
+              child: Text(_error!, style: TextStyle(color: cs.error)),
+            )
+          : RefreshIndicator(
+              onRefresh: _load,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  ContiInfoCard(conti: _conti!, onEdit: _showEditInfo, cs: cs),
+                  if (canShowShare && conti != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        icon: const Icon(Icons.forum_outlined),
+                        label: const Text('팀 채팅방에 공유'),
+                        onPressed: () => _showRoomShare(conti, myUserId),
                       ),
-                      const SizedBox(height: 8),
-                      if (_conti!.songs.isEmpty)
-                        ContiDetailEmptyState(onAdd: _showAddSong, cs: cs)
-                      else
-                        ...(_conti!.songs.asMap().entries.map((entry) {
-                          final i = entry.key;
-                          final item = entry.value;
-                          return ContiSongRow(
-                            key: ValueKey(item.id),
-                            index: i,
-                            item: item,
-                            contiId: widget.contiId,
-                            total: _conti!.songs.length,
-                            onMoveUp: i > 0 ? () => _move(i, -1) : null,
-                            onMoveDown: i < _conti!.songs.length - 1 ? () => _move(i, 1) : null,
-                            onDelete: () => _confirmRemove(item),
-                            onSheetChanged: () async { await _load(); ref.invalidate(contisProvider); },
-                          );
-                        })),
+                    ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '찬양 목록 (${_conti!.songs.length}곡)',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      FilledButton.icon(
+                        onPressed: _showAddSong,
+                        icon: const Icon(Icons.add, size: 16),
+                        label: const Text('추가'),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          textStyle: const TextStyle(fontSize: 13),
+                        ),
+                      ),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 8),
+                  if (_conti!.songs.isEmpty)
+                    ContiDetailEmptyState(onAdd: _showAddSong, cs: cs)
+                  else
+                    ...(_conti!.songs.asMap().entries.map((entry) {
+                      final i = entry.key;
+                      final item = entry.value;
+                      return ContiSongRow(
+                        key: ValueKey(item.id),
+                        index: i,
+                        item: item,
+                        contiId: widget.contiId,
+                        total: _conti!.songs.length,
+                        onMoveUp: i > 0 ? () => _move(i, -1) : null,
+                        onMoveDown: i < _conti!.songs.length - 1
+                            ? () => _move(i, 1)
+                            : null,
+                        onDelete: () => _confirmRemove(item),
+                        onSheetChanged: () async {
+                          await _load();
+                          ref.invalidate(contisProvider);
+                        },
+                      );
+                    })),
+                ],
+              ),
+            ),
     );
   }
 }
-

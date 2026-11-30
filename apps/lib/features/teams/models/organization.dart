@@ -33,10 +33,10 @@ class OrgRoom {
   const OrgRoom({required this.id, required this.name, this.description});
 
   factory OrgRoom.fromJson(Map<String, dynamic> json) => OrgRoom(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        description: json['description'] as String?,
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    description: json['description'] as String?,
+  );
 }
 
 class Organization {
@@ -60,15 +60,14 @@ class Organization {
     String? name,
     List<OrgMember>? members,
     List<OrgRoom>? rooms,
-  }) =>
-      Organization(
-        id: id,
-        name: name ?? this.name,
-        description: description,
-        createdBy: createdBy,
-        members: members ?? this.members,
-        rooms: rooms ?? this.rooms,
-      );
+  }) => Organization(
+    id: id,
+    name: name ?? this.name,
+    description: description,
+    createdBy: createdBy,
+    members: members ?? this.members,
+    rooms: rooms ?? this.rooms,
+  );
 
   String roleOf(String userId) =>
       members.where((member) => member.userId == userId).firstOrNull?.role ??
@@ -80,17 +79,17 @@ class Organization {
   }
 
   factory Organization.fromJson(Map<String, dynamic> json) => Organization(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        description: json['description'] as String?,
-        createdBy: json['createdBy'] as String,
-        members: (json['members'] as List)
-            .map((e) => OrgMember.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        rooms: (json['rooms'] as List)
-            .map((e) => OrgRoom.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    description: json['description'] as String?,
+    createdBy: json['createdBy'] as String,
+    members: (json['members'] as List)
+        .map((e) => OrgMember.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    rooms: (json['rooms'] as List)
+        .map((e) => OrgRoom.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
 }
 
 class Message {
@@ -115,15 +114,15 @@ class Message {
   });
 
   factory Message.fromJson(Map<String, dynamic> json) => Message(
-        id: json['id'] as String,
-        roomId: json['roomId'] as String,
-        userId: json['userId'] as String,
-        content: json['content'] as String,
-        fileUrl: json['fileUrl'] as String?,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-        userName: (json['user'] as Map<String, dynamic>)['name'] as String,
-        unreadCount: (json['unreadCount'] as num?)?.toInt() ?? 0,
-      );
+    id: json['id'] as String,
+    roomId: json['roomId'] as String,
+    userId: json['userId'] as String,
+    content: json['content'] as String,
+    fileUrl: json['fileUrl'] as String?,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    userName: (json['user'] as Map<String, dynamic>)['name'] as String,
+    unreadCount: (json['unreadCount'] as num?)?.toInt() ?? 0,
+  );
 }
 
 class PendingInvite {

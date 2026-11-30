@@ -2,10 +2,8 @@ class ContiSheet {
   final String id;
   final String url;
   ContiSheet({required this.id, required this.url});
-  factory ContiSheet.fromJson(Map<String, dynamic> json) => ContiSheet(
-        id: json['id'] as String,
-        url: json['url'] as String,
-      );
+  factory ContiSheet.fromJson(Map<String, dynamic> json) =>
+      ContiSheet(id: json['id'] as String, url: json['url'] as String);
 }
 
 class SongInfo {
@@ -26,13 +24,13 @@ class SongInfo {
   });
 
   factory SongInfo.fromJson(Map<String, dynamic> json) => SongInfo(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        artist: json['artist'] as String?,
-        defaultKey: json['defaultKey'] as String?,
-        tempo: json['tempo'] as int?,
-        sheetMusicUrl: json['sheetMusicUrl'] as String?,
-      );
+    id: json['id'] as String,
+    title: json['title'] as String,
+    artist: json['artist'] as String?,
+    defaultKey: json['defaultKey'] as String?,
+    tempo: json['tempo'] as int?,
+    sheetMusicUrl: json['sheetMusicUrl'] as String?,
+  );
 }
 
 class ContiSongItem {
@@ -55,16 +53,16 @@ class ContiSongItem {
   });
 
   factory ContiSongItem.fromJson(Map<String, dynamic> json) => ContiSongItem(
-        id: json['id'] as String,
-        songId: json['songId'] as String,
-        key: json['key'] as String?,
-        tempo: json['tempo'] as int?,
-        note: json['note'] as String?,
-        song: SongInfo.fromJson(json['song'] as Map<String, dynamic>),
-        sheets: (json['sheets'] as List? ?? [])
-            .map((e) => ContiSheet.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+    id: json['id'] as String,
+    songId: json['songId'] as String,
+    key: json['key'] as String?,
+    tempo: json['tempo'] as int?,
+    note: json['note'] as String?,
+    song: SongInfo.fromJson(json['song'] as Map<String, dynamic>),
+    sheets: (json['sheets'] as List? ?? [])
+        .map((e) => ContiSheet.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
 }
 
 class ContiDetail {
@@ -100,19 +98,19 @@ class ContiDetail {
   );
 
   factory ContiDetail.fromJson(Map<String, dynamic> json) => ContiDetail(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        description: json['description'] as String?,
-        worshipDate: json['worshipDate'] != null
-            ? DateTime.tryParse(json['worshipDate'] as String)
-            : null,
-        createdBy: json['createdBy'] as String?,
-        sharedRoomIds: {
-          for (final share in json['shares'] as List? ?? const [])
-            share['roomId'] as String,
-        },
-        songs: (json['songs'] as List? ?? [])
-            .map((e) => ContiSongItem.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+    id: json['id'] as String,
+    title: json['title'] as String,
+    description: json['description'] as String?,
+    worshipDate: json['worshipDate'] != null
+        ? DateTime.tryParse(json['worshipDate'] as String)
+        : null,
+    createdBy: json['createdBy'] as String?,
+    sharedRoomIds: {
+      for (final share in json['shares'] as List? ?? const [])
+        share['roomId'] as String,
+    },
+    songs: (json['songs'] as List? ?? [])
+        .map((e) => ContiSongItem.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
 }

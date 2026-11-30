@@ -50,7 +50,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.all(10),
             child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
           ),
-          title: const Text('WorshipLog', style: TextStyle(fontWeight: FontWeight.bold)),
+          title: const Text(
+            'WorshipLog',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           centerTitle: true,
           actions: actions,
           automaticallyImplyLeading: false,
@@ -59,20 +62,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: home.isLoading
               ? const Center(child: CircularProgressIndicator())
               : RefreshIndicator(
-                  onRefresh: () => ref.read(homeProvider.notifier).load(isAuthenticated: isAuth),
+                  onRefresh: () => ref
+                      .read(homeProvider.notifier)
+                      .load(isAuthenticated: isAuth),
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                     children: [
                       Text(
-                        auth.user != null ? '안녕하세요, ${auth.user!.name}님 👋' : '안녕하세요!',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                        auth.user != null
+                            ? '안녕하세요, ${auth.user!.name}님 👋'
+                            : '안녕하세요!',
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '오늘도 찬양으로 하나님께 영광을 돌리세요.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: cs.onSurface.withValues(alpha: 0.5),
-                            ),
+                          color: cs.onSurface.withValues(alpha: 0.5),
+                        ),
                       ),
                       const SizedBox(height: 20),
                       HomeVerseCard(verse: home.verse),

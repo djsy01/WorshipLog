@@ -56,15 +56,21 @@ class _EditContiInfoSheetState extends State<EditContiInfoSheet> {
         ? '${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}'
         : null;
     try {
-      await dio.patch('contis/${widget.contiId}', data: {
-        'title': _titleCtrl.text.trim(),
-        'description': _descCtrl.text.trim(),
-        'worshipDate': dateStr,
-      });
+      await dio.patch(
+        'contis/${widget.contiId}',
+        data: {
+          'title': _titleCtrl.text.trim(),
+          'description': _descCtrl.text.trim(),
+          'worshipDate': dateStr,
+        },
+      );
       if (mounted) Navigator.pop(context);
       await widget.onSaved();
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('수정에 실패했습니다.')));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('수정에 실패했습니다.')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -78,27 +84,43 @@ class _EditContiInfoSheetState extends State<EditContiInfoSheet> {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottom),
-      decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(24)),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
             child: Container(
-              width: 40, height: 4,
+              width: 40,
+              height: 4,
               margin: const EdgeInsets.only(bottom: 16),
-              decoration: BoxDecoration(color: cs.outline.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(2)),
+              decoration: BoxDecoration(
+                color: cs.outline.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
           ),
-          Text('콘티 정보 수정',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+          Text(
+            '콘티 정보 수정',
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 16),
           TextField(
             controller: _titleCtrl,
             decoration: InputDecoration(
               labelText: '제목 *',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -113,7 +135,11 @@ class _EditContiInfoSheetState extends State<EditContiInfoSheet> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.calendar_today_outlined, size: 18, color: cs.onSurface.withValues(alpha: 0.5)),
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 18,
+                    color: cs.onSurface.withValues(alpha: 0.5),
+                  ),
                   const SizedBox(width: 10),
                   Text(
                     _selectedDate != null
@@ -121,14 +147,20 @@ class _EditContiInfoSheetState extends State<EditContiInfoSheet> {
                         : '예배 날짜 선택',
                     style: TextStyle(
                       fontSize: 14,
-                      color: _selectedDate != null ? cs.onSurface : cs.onSurface.withValues(alpha: 0.4),
+                      color: _selectedDate != null
+                          ? cs.onSurface
+                          : cs.onSurface.withValues(alpha: 0.4),
                     ),
                   ),
                   if (_selectedDate != null) ...[
                     const Spacer(),
                     GestureDetector(
                       onTap: () => setState(() => _selectedDate = null),
-                      child: Icon(Icons.clear, size: 16, color: cs.onSurface.withValues(alpha: 0.4)),
+                      child: Icon(
+                        Icons.clear,
+                        size: 16,
+                        color: cs.onSurface.withValues(alpha: 0.4),
+                      ),
                     ),
                   ],
                 ],
@@ -141,8 +173,13 @@ class _EditContiInfoSheetState extends State<EditContiInfoSheet> {
             maxLines: 2,
             decoration: InputDecoration(
               labelText: '메모',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
             ),
           ),
           const SizedBox(height: 20),
@@ -153,7 +190,9 @@ class _EditContiInfoSheetState extends State<EditContiInfoSheet> {
                   onPressed: () => Navigator.pop(context),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: const Text('취소'),
                 ),
@@ -165,10 +204,19 @@ class _EditContiInfoSheetState extends State<EditContiInfoSheet> {
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF7C3AED),
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: _saving
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Text('저장'),
                 ),
               ),

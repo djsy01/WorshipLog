@@ -37,8 +37,12 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
     super.initState();
     _titleCtrl = TextEditingController(text: widget.song.title);
     _artistCtrl = TextEditingController(text: widget.song.artist ?? '');
-    _tempoCtrl = TextEditingController(text: widget.song.tempo?.toString() ?? '');
-    _scriptureCtrl = TextEditingController(text: widget.song.scriptureRef ?? '');
+    _tempoCtrl = TextEditingController(
+      text: widget.song.tempo?.toString() ?? '',
+    );
+    _scriptureCtrl = TextEditingController(
+      text: widget.song.scriptureRef ?? '',
+    );
     _lyricsCtrl = TextEditingController(text: widget.song.lyrics ?? '');
     _selectedKey = widget.song.defaultKey;
   }
@@ -58,22 +62,31 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
     setState(() => _saving = true);
     try {
       final data = <String, dynamic>{'title': _titleCtrl.text.trim()};
-      if (_artistCtrl.text.trim().isNotEmpty) data['artist'] = _artistCtrl.text.trim();
-      if (_selectedKey != null && _selectedKey!.isNotEmpty) data['defaultKey'] = _selectedKey;
+      if (_artistCtrl.text.trim().isNotEmpty)
+        data['artist'] = _artistCtrl.text.trim();
+      if (_selectedKey != null && _selectedKey!.isNotEmpty)
+        data['defaultKey'] = _selectedKey;
       if (_tempoCtrl.text.isNotEmpty) {
         final tempo = int.tryParse(_tempoCtrl.text);
         if (tempo != null) data['tempo'] = tempo;
       }
-      if (_scriptureCtrl.text.isNotEmpty) data['scriptureRef'] = _scriptureCtrl.text.trim();
+      if (_scriptureCtrl.text.isNotEmpty)
+        data['scriptureRef'] = _scriptureCtrl.text.trim();
       if (_lyricsCtrl.text.isNotEmpty) data['lyrics'] = _lyricsCtrl.text.trim();
 
-      Song updated = await ref.read(songsProvider.notifier).updateSong(widget.song.id, data);
+      Song updated = await ref
+          .read(songsProvider.notifier)
+          .updateSong(widget.song.id, data);
 
       if (_removeSheet && updated.sheetMusicUrl != null) {
-        updated = await ref.read(songsProvider.notifier).deleteSheet(updated.id);
+        updated = await ref
+            .read(songsProvider.notifier)
+            .deleteSheet(updated.id);
       }
       if (_sheetFile != null) {
-        updated = await ref.read(songsProvider.notifier).uploadSheet(
+        updated = await ref
+            .read(songsProvider.notifier)
+            .uploadSheet(
               updated.id,
               fileName: _sheetFile!.name,
               filePath: _sheetFile!.path,
@@ -84,7 +97,9 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('수정 실패: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('수정 실패: $e')));
       }
     }
   }
@@ -109,7 +124,8 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
     if (url == null || url.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     final opened = await launchSheetUrl(url);
-    if (!opened) messenger.showSnackBar(const SnackBar(content: Text('악보를 열 수 없습니다.')));
+    if (!opened)
+      messenger.showSnackBar(const SnackBar(content: Text('악보를 열 수 없습니다.')));
   }
 
   @override
@@ -120,9 +136,13 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
     final canManageSheet = ref.watch(authProvider).user?.role == 'admin';
 
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Container(
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.92),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.92,
+        ),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1F2937) : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
@@ -137,12 +157,22 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
                   children: [
                     Center(
                       child: Container(
-                        width: 36, height: 4,
+                        width: 36,
+                        height: 4,
                         margin: const EdgeInsets.only(bottom: 16),
-                        decoration: BoxDecoration(color: cs.outline.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(2)),
+                        decoration: BoxDecoration(
+                          color: cs.outline.withValues(alpha: 0.4),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
-                    const Text('찬양 수정', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Text(
+                      '찬양 수정',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     SpotifySongSearch(
                       title: _titleCtrl,
@@ -151,9 +181,19 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
                       onSelected: () => setState(() {}),
                     ),
                     const SizedBox(height: 12),
-                    TextField(controller: _titleCtrl, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: '곡명 *')),
+                    TextField(
+                      controller: _titleCtrl,
+                      onChanged: (_) => setState(() {}),
+                      decoration: const InputDecoration(labelText: '곡명 *'),
+                    ),
                     const SizedBox(height: 12),
-                    TextField(controller: _artistCtrl, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: '아티스트 / 찬양팀')),
+                    TextField(
+                      controller: _artistCtrl,
+                      onChanged: (_) => setState(() {}),
+                      decoration: const InputDecoration(
+                        labelText: '아티스트 / 찬양팀',
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     Row(
                       children: [
@@ -162,37 +202,61 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
                             initialValue: _selectedKey,
                             decoration: const InputDecoration(labelText: '키'),
                             items: [
-                              const DropdownMenuItem(value: null, child: Text('선택 안함')),
-                              ...kSongKeys.map((k) => DropdownMenuItem(value: k, child: Text(k))),
+                              const DropdownMenuItem(
+                                value: null,
+                                child: Text('선택 안함'),
+                              ),
+                              ...kSongKeys.map(
+                                (k) =>
+                                    DropdownMenuItem(value: k, child: Text(k)),
+                              ),
                             ],
                             onChanged: (v) => setState(() => _selectedKey = v),
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: TextField(controller: _tempoCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'BPM')),
+                          child: TextField(
+                            controller: _tempoCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(labelText: 'BPM'),
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
                     SongScriptureField(controller: _scriptureCtrl),
                     const SizedBox(height: 12),
-                    TextField(controller: _lyricsCtrl, maxLines: 5, decoration: const InputDecoration(labelText: '가사', alignLabelWithHint: true)),
-                    if (canManageSheet) const SizedBox(height: 16),
-                    if (canManageSheet) SongSheetPickerCard(
-                      currentUrl: widget.song.sheetMusicUrl,
-                      selectedFileName: _sheetFile?.name,
-                      removeCurrent: _removeSheet,
-                      onOpenCurrent: () => _openCurrentSheet(context),
-                      onPick: _pickSheet,
-                      onClearPicked: () => setState(() { _sheetFile = null; _sheetBytes = null; }),
-                      onToggleRemove: widget.song.sheetMusicUrl == null
-                          ? null
-                          : () => setState(() {
-                                _removeSheet = !_removeSheet;
-                                if (_removeSheet) { _sheetFile = null; _sheetBytes = null; }
-                              }),
+                    TextField(
+                      controller: _lyricsCtrl,
+                      maxLines: 5,
+                      decoration: const InputDecoration(
+                        labelText: '가사',
+                        alignLabelWithHint: true,
+                      ),
                     ),
+                    if (canManageSheet) const SizedBox(height: 16),
+                    if (canManageSheet)
+                      SongSheetPickerCard(
+                        currentUrl: widget.song.sheetMusicUrl,
+                        selectedFileName: _sheetFile?.name,
+                        removeCurrent: _removeSheet,
+                        onOpenCurrent: () => _openCurrentSheet(context),
+                        onPick: _pickSheet,
+                        onClearPicked: () => setState(() {
+                          _sheetFile = null;
+                          _sheetBytes = null;
+                        }),
+                        onToggleRemove: widget.song.sheetMusicUrl == null
+                            ? null
+                            : () => setState(() {
+                                _removeSheet = !_removeSheet;
+                                if (_removeSheet) {
+                                  _sheetFile = null;
+                                  _sheetBytes = null;
+                                }
+                              }),
+                      ),
                   ],
                 ),
               ),
@@ -203,14 +267,20 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF1F2937) : Colors.white,
-                  border: Border(top: BorderSide(color: cs.outline.withValues(alpha: 0.2))),
+                  border: Border(
+                    top: BorderSide(color: cs.outline.withValues(alpha: 0.2)),
+                  ),
                 ),
                 child: Row(
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: _saving ? null : () => Navigator.pop(context),
-                        style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+                        onPressed: _saving
+                            ? null
+                            : () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
                         child: const Text('취소'),
                       ),
                     ),
@@ -218,9 +288,18 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
                     Expanded(
                       child: FilledButton(
                         onPressed: (canSave && !_saving) ? _save : null,
-                        style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
                         child: _saving
-                            ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            ? const SizedBox(
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
                             : const Text('수정하기'),
                       ),
                     ),
@@ -234,4 +313,3 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
     );
   }
 }
-

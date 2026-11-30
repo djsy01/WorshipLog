@@ -39,10 +39,12 @@ class _ContiSheetViewerState extends State<ContiSheetViewer> {
   @override
   Widget build(BuildContext context) {
     final items = widget.sheets.isNotEmpty
-        ? widget.sheets.map((s) => (id: s.id, url: s.url, deletable: true)).toList()
+        ? widget.sheets
+              .map((s) => (id: s.id, url: s.url, deletable: true))
+              .toList()
         : widget.defaultSheetUrl != null
-            ? [(id: '', url: widget.defaultSheetUrl!, deletable: false)]
-            : <({String id, String url, bool deletable})>[];
+        ? [(id: '', url: widget.defaultSheetUrl!, deletable: false)]
+        : <({String id, String url, bool deletable})>[];
 
     if (items.isEmpty) return const SizedBox.shrink();
 
@@ -59,21 +61,32 @@ class _ContiSheetViewerState extends State<ContiSheetViewer> {
             children: [
               Text(
                 currentItem.deletable ? '임시악보' : '기본악보',
-                style: TextStyle(fontSize: 12, color: widget.cs.onSurface.withValues(alpha: 0.4)),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: widget.cs.onSurface.withValues(alpha: 0.4),
+                ),
               ),
               if (items.length > 1) ...[
                 const SizedBox(width: 6),
-                Text('${idx + 1} / ${items.length}',
-                    style: TextStyle(fontSize: 12, color: widget.cs.onSurface.withValues(alpha: 0.5))),
+                Text(
+                  '${idx + 1} / ${items.length}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: widget.cs.onSurface.withValues(alpha: 0.5),
+                  ),
+                ),
               ],
               const Spacer(),
               if (currentItem.deletable)
                 TextButton(
                   onPressed: () {
                     final id = currentItem.id;
-                    if (_currentIndex > 0 && _currentIndex >= items.length - 1) {
+                    if (_currentIndex > 0 &&
+                        _currentIndex >= items.length - 1) {
                       _pageController.previousPage(
-                          duration: const Duration(milliseconds: 250), curve: Curves.easeInOut);
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeInOut,
+                      );
                     }
                     widget.onDelete(id);
                   },
@@ -114,7 +127,9 @@ class _ContiSheetViewerState extends State<ContiSheetViewer> {
                   icon: Icons.chevron_left,
                   enabled: idx > 0,
                   onTap: () => _pageController.previousPage(
-                      duration: const Duration(milliseconds: 250), curve: Curves.easeInOut),
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                  ),
                 ),
               ),
               Positioned(
@@ -123,7 +138,9 @@ class _ContiSheetViewerState extends State<ContiSheetViewer> {
                   icon: Icons.chevron_right,
                   enabled: idx < items.length - 1,
                   onTap: () => _pageController.nextPage(
-                      duration: const Duration(milliseconds: 250), curve: Curves.easeInOut),
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                  ),
                 ),
               ),
             ],
@@ -152,13 +169,21 @@ class _ContiSheetViewerState extends State<ContiSheetViewer> {
         fit: BoxFit.contain,
         loadingBuilder: (context, child, progress) {
           if (progress == null) return child;
-          return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
+          return const SizedBox(
+            height: 200,
+            child: Center(child: CircularProgressIndicator()),
+          );
         },
         errorBuilder: (context, error, stack) => Container(
           height: 60,
           alignment: Alignment.center,
-          child: Text('이미지를 불러올 수 없습니다.',
-              style: TextStyle(fontSize: 12, color: widget.cs.onSurface.withValues(alpha: 0.4))),
+          child: Text(
+            '이미지를 불러올 수 없습니다.',
+            style: TextStyle(
+              fontSize: 12,
+              color: widget.cs.onSurface.withValues(alpha: 0.4),
+            ),
+          ),
         ),
       ),
     );
@@ -170,7 +195,12 @@ class ContiNavArrow extends StatelessWidget {
   final bool enabled;
   final VoidCallback onTap;
 
-  const ContiNavArrow({super.key, required this.icon, required this.enabled, required this.onTap});
+  const ContiNavArrow({
+    super.key,
+    required this.icon,
+    required this.enabled,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -183,7 +213,11 @@ class ContiNavArrow extends StatelessWidget {
           color: Colors.black.withValues(alpha: enabled ? 0.35 : 0.1),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Icon(icon, color: Colors.white.withValues(alpha: enabled ? 1.0 : 0.3), size: 22),
+        child: Icon(
+          icon,
+          color: Colors.white.withValues(alpha: enabled ? 1.0 : 0.3),
+          size: 22,
+        ),
       ),
     );
   }

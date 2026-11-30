@@ -32,12 +32,16 @@ Future<void> shareContiPdf(ContiDetail conti) async {
           targetUrl = 'https:$url';
         } else if (url.startsWith('/')) {
           final uri = Uri.parse(dio.options.baseUrl);
-          targetUrl = '${uri.scheme}://${uri.host}${uri.hasPort ? ':${uri.port}' : ''}$url';
+          targetUrl =
+              '${uri.scheme}://${uri.host}${uri.hasPort ? ':${uri.port}' : ''}$url';
         }
 
         final res = await plainDio.get<List<int>>(
           targetUrl,
-          options: Options(responseType: ResponseType.bytes, validateStatus: (_) => true),
+          options: Options(
+            responseType: ResponseType.bytes,
+            validateStatus: (_) => true,
+          ),
         );
 
         if (res.statusCode == 200 && res.data != null) {
@@ -67,8 +71,5 @@ Future<void> shareContiPdf(ContiDetail conti) async {
   final doc = buildContiPdfDoc(conti, songImages, errorMsgs, ttf, ttf);
   final pdfBytes = await doc.save();
 
-  await Printing.layoutPdf(
-    onLayout: (_) async => pdfBytes,
-    name: conti.title,
-  );
+  await Printing.layoutPdf(onLayout: (_) async => pdfBytes, name: conti.title);
 }

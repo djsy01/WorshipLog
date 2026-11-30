@@ -40,17 +40,23 @@ class _ContiInlinePdfPreviewState extends State<ContiInlinePdfPreview> {
         targetUrl = 'https:${widget.url}';
       } else if (widget.url.startsWith('/')) {
         final uri = Uri.parse(dio.options.baseUrl);
-        targetUrl = '${uri.scheme}://${uri.host}${uri.hasPort ? ':${uri.port}' : ''}${widget.url}';
+        targetUrl =
+            '${uri.scheme}://${uri.host}${uri.hasPort ? ':${uri.port}' : ''}${widget.url}';
       }
 
-      final plainDio = Dio(BaseOptions(
-        connectTimeout: const Duration(seconds: 10),
-        receiveTimeout: const Duration(seconds: 10),
-      ));
+      final plainDio = Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      );
 
       final res = await plainDio.get<List<int>>(
         targetUrl,
-        options: Options(responseType: ResponseType.bytes, validateStatus: (_) => true),
+        options: Options(
+          responseType: ResponseType.bytes,
+          validateStatus: (_) => true,
+        ),
       );
 
       if (res.statusCode == 200 && res.data != null) {
@@ -59,12 +65,20 @@ class _ContiInlinePdfPreviewState extends State<ContiInlinePdfPreview> {
         await for (final page in Printing.raster(bytes, dpi: 150)) {
           imgs.add(await page.toPng());
         }
-        if (mounted) setState(() { _images = imgs; _loading = false; });
+        if (mounted)
+          setState(() {
+            _images = imgs;
+            _loading = false;
+          });
       } else {
         throw Exception('HTTP ${res.statusCode}');
       }
     } catch (e) {
-      if (mounted) setState(() { _error = '악보를 불러오지 못했습니다.'; _loading = false; });
+      if (mounted)
+        setState(() {
+          _error = '악보를 불러오지 못했습니다.';
+          _loading = false;
+        });
     }
   }
 
@@ -72,7 +86,8 @@ class _ContiInlinePdfPreviewState extends State<ContiInlinePdfPreview> {
   Widget build(BuildContext context) {
     if (_loading) {
       return Container(
-        height: 200, width: double.infinity,
+        height: 200,
+        width: double.infinity,
         decoration: BoxDecoration(
           border: Border.all(color: widget.cs.outline.withValues(alpha: 0.2)),
           color: widget.cs.surfaceContainerHighest.withValues(alpha: 0.3),
@@ -84,7 +99,10 @@ class _ContiInlinePdfPreviewState extends State<ContiInlinePdfPreview> {
             children: [
               CircularProgressIndicator(),
               SizedBox(height: 12),
-              Text('PDF 악보 불러오는 중...', style: TextStyle(fontSize: 13, color: Colors.grey)),
+              Text(
+                'PDF 악보 불러오는 중...',
+                style: TextStyle(fontSize: 13, color: Colors.grey),
+              ),
             ],
           ),
         ),
@@ -93,14 +111,18 @@ class _ContiInlinePdfPreviewState extends State<ContiInlinePdfPreview> {
 
     if (_error != null || _images.isEmpty) {
       return Container(
-        height: 100, width: double.infinity,
+        height: 100,
+        width: double.infinity,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           border: Border.all(color: widget.cs.outline.withValues(alpha: 0.2)),
           color: widget.cs.surfaceContainerHighest.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Text(_error ?? '렌더링된 페이지가 없습니다.', style: TextStyle(color: widget.cs.error)),
+        child: Text(
+          _error ?? '렌더링된 페이지가 없습니다.',
+          style: TextStyle(color: widget.cs.error),
+        ),
       );
     }
 
@@ -113,13 +135,19 @@ class _ContiInlinePdfPreviewState extends State<ContiInlinePdfPreview> {
             ? Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  border: Border.all(color: widget.cs.outline.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: widget.cs.outline.withValues(alpha: 0.2),
+                  ),
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: Image.memory(_images[0], fit: BoxFit.contain, width: double.infinity),
+                  child: Image.memory(
+                    _images[0],
+                    fit: BoxFit.contain,
+                    width: double.infinity,
+                  ),
                 ),
               )
             : AspectRatio(
@@ -132,13 +160,19 @@ class _ContiInlinePdfPreviewState extends State<ContiInlinePdfPreview> {
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Container(
                       decoration: BoxDecoration(
-                        border: Border.all(color: widget.cs.outline.withValues(alpha: 0.2)),
+                        border: Border.all(
+                          color: widget.cs.outline.withValues(alpha: 0.2),
+                        ),
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
-                        child: Image.memory(_images[i], fit: BoxFit.contain, width: double.infinity),
+                        child: Image.memory(
+                          _images[i],
+                          fit: BoxFit.contain,
+                          width: double.infinity,
+                        ),
                       ),
                     ),
                   ),
@@ -150,7 +184,10 @@ class _ContiInlinePdfPreviewState extends State<ContiInlinePdfPreview> {
             child: ContiNavArrow(
               icon: Icons.chevron_left,
               enabled: _currentPage > 0,
-              onTap: () => pageController.previousPage(duration: const Duration(milliseconds: 250), curve: Curves.easeInOut),
+              onTap: () => pageController.previousPage(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+              ),
             ),
           ),
           Positioned(
@@ -158,15 +195,24 @@ class _ContiInlinePdfPreviewState extends State<ContiInlinePdfPreview> {
             child: ContiNavArrow(
               icon: Icons.chevron_right,
               enabled: _currentPage < _images.length - 1,
-              onTap: () => pageController.nextPage(duration: const Duration(milliseconds: 250), curve: Curves.easeInOut),
+              onTap: () => pageController.nextPage(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+              ),
             ),
           ),
           Positioned(
             bottom: 8,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(12)),
-              child: Text('${_currentPage + 1} / ${_images.length}', style: const TextStyle(color: Colors.white, fontSize: 12)),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                '${_currentPage + 1} / ${_images.length}',
+                style: const TextStyle(color: Colors.white, fontSize: 12),
+              ),
             ),
           ),
         ],

@@ -36,8 +36,14 @@ class SongSheetPickerCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('악보 (PDF / 이미지)',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: cs.onSurface.withValues(alpha: 0.65))),
+          Text(
+            '악보 (PDF / 이미지)',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: cs.onSurface.withValues(alpha: 0.65),
+            ),
+          ),
           if (hasCurrent && !hasPicked) ...[
             const SizedBox(height: 10),
             Container(
@@ -53,10 +59,16 @@ class SongSheetPickerCard extends StatelessWidget {
                       onPressed: removeCurrent ? null : onOpenCurrent,
                       icon: const Icon(Icons.open_in_new_rounded, size: 16),
                       label: Text(removeCurrent ? '삭제 예정' : '현재 악보 보기'),
-                      style: TextButton.styleFrom(alignment: Alignment.centerLeft, padding: EdgeInsets.zero),
+                      style: TextButton.styleFrom(
+                        alignment: Alignment.centerLeft,
+                        padding: EdgeInsets.zero,
+                      ),
                     ),
                   ),
-                  TextButton(onPressed: onToggleRemove, child: Text(removeCurrent ? '삭제 취소' : '삭제')),
+                  TextButton(
+                    onPressed: onToggleRemove,
+                    child: Text(removeCurrent ? '삭제 취소' : '삭제'),
+                  ),
                 ],
               ),
             ),
@@ -68,7 +80,11 @@ class SongSheetPickerCard extends StatelessWidget {
             label: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                hasPicked ? selectedFileName! : hasCurrent ? '악보 교체' : '악보 업로드',
+                hasPicked
+                    ? selectedFileName!
+                    : hasCurrent
+                    ? '악보 교체'
+                    : '악보 업로드',
                 overflow: TextOverflow.ellipsis,
               ),
             ),

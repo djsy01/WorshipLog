@@ -44,8 +44,10 @@ class _RoomChatScreenState extends State<RoomChatScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('#${widget.roomName}',
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          '#${widget.roomName}',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
         centerTitle: true,
         bottom: TabBar(
           controller: _tabCtrl,
@@ -136,7 +138,8 @@ class _ChatTabState extends State<_ChatTab> {
           .map((e) => Message.fromJson(e as Map<String, dynamic>))
           .toList();
       if (!mounted) return;
-      final atBottom = _scrollCtrl.hasClients &&
+      final atBottom =
+          _scrollCtrl.hasClients &&
           _scrollCtrl.position.pixels >=
               _scrollCtrl.position.maxScrollExtent - 60;
       setState(() {
@@ -167,8 +170,9 @@ class _ChatTabState extends State<_ChatTab> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('전송에 실패했습니다.')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('전송에 실패했습니다.')));
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -183,8 +187,9 @@ class _ChatTabState extends State<_ChatTab> {
         content: const Text('이 메시지를 삭제할까요?'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('취소')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('취소'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
@@ -219,41 +224,45 @@ class _ChatTabState extends State<_ChatTab> {
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _messages.isEmpty
-                  ? Center(
-                      child: Text('아직 메시지가 없습니다.',
-                          style: TextStyle(
-                              color: cs.onSurface.withValues(alpha: 0.3),
-                              fontSize: 14)),
-                    )
-                  : ListView.builder(
-                      controller: _scrollCtrl,
-                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-                      itemCount: _messages.length,
-                      itemBuilder: (_, i) {
-                        final msg = _messages[i];
-                        final isMe = msg.userId == widget.myUserId;
-                        final showName = !isMe &&
-                            (i == 0 ||
-                                _messages[i - 1].userId != msg.userId);
-                        final showDate = i == 0 ||
-                            !_isSameDay(
-                                _messages[i - 1].createdAt, msg.createdAt);
-                        return Column(
-                          children: [
-                            if (showDate)
-                              ChatDateDivider(date: msg.createdAt, cs: cs),
-                            ChatMessageBubble(
-                              msg: msg,
-                              isMe: isMe,
-                              showName: showName,
-                              cs: cs,
-                              onLongPress:
-                                  isMe ? () => _deleteMessage(msg.id) : null,
-                            ),
-                          ],
-                        );
-                      },
+              ? Center(
+                  child: Text(
+                    '아직 메시지가 없습니다.',
+                    style: TextStyle(
+                      color: cs.onSurface.withValues(alpha: 0.3),
+                      fontSize: 14,
                     ),
+                  ),
+                )
+              : ListView.builder(
+                  controller: _scrollCtrl,
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                  itemCount: _messages.length,
+                  itemBuilder: (_, i) {
+                    final msg = _messages[i];
+                    final isMe = msg.userId == widget.myUserId;
+                    final showName =
+                        !isMe &&
+                        (i == 0 || _messages[i - 1].userId != msg.userId);
+                    final showDate =
+                        i == 0 ||
+                        !_isSameDay(_messages[i - 1].createdAt, msg.createdAt);
+                    return Column(
+                      children: [
+                        if (showDate)
+                          ChatDateDivider(date: msg.createdAt, cs: cs),
+                        ChatMessageBubble(
+                          msg: msg,
+                          isMe: isMe,
+                          showName: showName,
+                          cs: cs,
+                          onLongPress: isMe
+                              ? () => _deleteMessage(msg.id)
+                              : null,
+                        ),
+                      ],
+                    );
+                  },
+                ),
         ),
         ChatInputBar(ctrl: _ctrl, sending: _sending, onSend: _send, cs: cs),
       ],

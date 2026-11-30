@@ -43,23 +43,20 @@ class ShellScreen extends ConsumerWidget {
             // 홈 탭 — 내부 Navigator로 콘티 상세 push 가능
             Navigator(
               key: homeNavKey,
-              onGenerateRoute: (_) => MaterialPageRoute(
-                builder: (_) => const HomeScreen(),
-              ),
+              onGenerateRoute: (_) =>
+                  MaterialPageRoute(builder: (_) => const HomeScreen()),
             ),
             const SongsScreen(),
             // 콘티 탭 — 내부 Navigator로 콘티 상세 push 가능
             Navigator(
               key: contisNavKey,
-              onGenerateRoute: (_) => MaterialPageRoute(
-                builder: (_) => const ContisScreen(),
-              ),
+              onGenerateRoute: (_) =>
+                  MaterialPageRoute(builder: (_) => const ContisScreen()),
             ),
             Navigator(
               key: teamNavKey,
-              onGenerateRoute: (_) => MaterialPageRoute(
-                builder: (_) => const TeamScreen(),
-              ),
+              onGenerateRoute: (_) =>
+                  MaterialPageRoute(builder: (_) => const TeamScreen()),
             ),
             Navigator(
               key: settingsNavKey,
