@@ -29,8 +29,9 @@ NestJS + TypeScript REST API 서버
 
 - **서버 주소**: 프로덕션 API 서버 (Oracle Cloud, env 참고)
 - **인프라**: Oracle Cloud (Ubuntu) + pm2
-- **배포 방식**: GitHub Actions SSH 자동 배포 (`.github/workflows/server-deploy.yml`)
-  - master에 `server/**` 변경 push 시 자동 실행 (tsc·lint·test·build 통과 후)
+- **배포 방식**: GitHub Actions SSH 배포 (`.github/workflows/server-deploy.yml`), **수동 실행만** (`workflow_dispatch`)
+  - 운영은 Rust 서버(`server-rs/`)로 이전되어 NestJS는 롤백용 대기 서버입니다
+  - 필요할 때 Actions에서 직접 실행 (tsc·lint·test·build 통과 후 배포)
   - `pm2 restart worshiplog-server`
 
 ---

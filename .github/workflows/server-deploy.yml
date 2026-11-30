@@ -1,8 +1,6 @@
 name: Server Deploy to Oracle Cloud
+# 운영은 Rust 서버(server-rs-deploy.yml)로 이전됨. NestJS는 롤백용이라 수동 실행만 허용 (#46)
 on:
-  push:
-    branches: [master]
-    paths: ['server/**']
   workflow_dispatch:
 permissions:
   contents: read
