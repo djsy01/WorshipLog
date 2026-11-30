@@ -56,6 +56,25 @@ class Organization {
     required this.rooms,
   });
 
+  Organization copyWith({List<OrgMember>? members, List<OrgRoom>? rooms}) =>
+      Organization(
+        id: id,
+        name: name,
+        description: description,
+        createdBy: createdBy,
+        members: members ?? this.members,
+        rooms: rooms ?? this.rooms,
+      );
+
+  String roleOf(String userId) =>
+      members.where((member) => member.userId == userId).firstOrNull?.role ??
+      'member';
+
+  bool canManageRooms(String userId) {
+    final role = roleOf(userId);
+    return role == 'leader' || role == 'sub_leader';
+  }
+
   factory Organization.fromJson(Map<String, dynamic> json) => Organization(
         id: json['id'] as String,
         name: json['name'] as String,

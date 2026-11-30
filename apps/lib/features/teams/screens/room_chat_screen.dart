@@ -7,12 +7,14 @@ import '../widgets/chat_widgets.dart';
 import '../widgets/room_conti_tab.dart';
 
 class RoomChatScreen extends StatefulWidget {
+  final String orgId;
   final String roomId;
   final String roomName;
   final String myUserId;
 
   const RoomChatScreen({
     super.key,
+    required this.orgId,
     required this.roomId,
     required this.roomName,
     required this.myUserId,
@@ -57,7 +59,11 @@ class _RoomChatScreenState extends State<RoomChatScreen>
         controller: _tabCtrl,
         children: [
           _ChatTab(roomId: widget.roomId, myUserId: widget.myUserId),
-          RoomContiTab(roomId: widget.roomId),
+          RoomContiTab(
+            orgId: widget.orgId,
+            roomId: widget.roomId,
+            myUserId: widget.myUserId,
+          ),
         ],
       ),
     );
