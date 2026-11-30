@@ -47,6 +47,13 @@ jobs:
           flutter-version: '3.41.9'
       - name: Configure Flutter JDK
         run: flutter config --jdk-dir="$JAVA_HOME"
+      - name: Check Flutter formatting, analysis and tests
+        working-directory: apps
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze
+          flutter test
       - name: Build Android App Bundle
         working-directory: apps
         run: |
