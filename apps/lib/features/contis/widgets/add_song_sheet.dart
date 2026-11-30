@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/api_client.dart';
-
-const _kKeys = [
-  'C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B',
-  'Cm', 'Dm', 'Em', 'Fm', 'Gm', 'Am', 'Bm',
-];
+import '../../songs/widgets/song_create_dialog.dart';
+import '../../songs/widgets/song_widgets.dart' show kSongKeys;
 
 class AddSongSheet extends StatefulWidget {
   final String contiId;
@@ -25,6 +22,7 @@ class AddSongSheet extends StatefulWidget {
 class _AddSongSheetState extends State<AddSongSheet> {
   List<Map<String, dynamic>> _songs = [];
   bool _loading = true;
+  final _searchController = TextEditingController();
   String _search = '';
   Map<String, dynamic>? _selected;
   String _selectedKey = '';
@@ -37,86 +35,38 @@ class _AddSongSheetState extends State<AddSongSheet> {
     _loadSongs();
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadSongs() async {
     try {
       final res = await dio.get('songs');
+      if (!mounted) return;
       setState(() {
         _songs = List<Map<String, dynamic>>.from(res.data as List);
         _loading = false;
       });
     } catch (_) {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 
   Future<void> _showCreateSong({String initialTitle = ''}) async {
-    final titleCtrl = TextEditingController(text: initialTitle);
-    final artistCtrl = TextEditingController();
-    final tempoCtrl = TextEditingController();
-    String? selectedKey;
-
-    final result = await showDialog<Map<String, dynamic>>(
+    final song = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDlg) => AlertDialog(
-          title: const Text('새 찬양 등록'),
-          content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              TextField(controller: titleCtrl, decoration: const InputDecoration(labelText: '곡명 *')),
-              const SizedBox(height: 8),
-              TextField(controller: artistCtrl, decoration: const InputDecoration(labelText: '아티스트 / 찬양팀 *')),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                initialValue: selectedKey,
-                decoration: const InputDecoration(labelText: '기본 키'),
-                items: [
-                  const DropdownMenuItem(value: null, child: Text('선택 안함')),
-                  ..._kKeys.map((k) => DropdownMenuItem(value: k, child: Text(k))),
-                ],
-                onChanged: (v) => setDlg(() => selectedKey = v),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: tempoCtrl,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'BPM'),
-              ),
-            ]),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('취소')),
-            FilledButton(
-              onPressed: () {
-                if (titleCtrl.text.trim().isEmpty || artistCtrl.text.trim().isEmpty) return;
-                Navigator.pop(ctx, {
-                  'title': titleCtrl.text.trim(),
-                  'artist': artistCtrl.text.trim(),
-                  if (selectedKey != null) 'defaultKey': selectedKey!,
-                  if (tempoCtrl.text.isNotEmpty && int.tryParse(tempoCtrl.text) != null)
-                    'tempo': int.parse(tempoCtrl.text),
-                  'isPublic': true,
-                });
-              },
-              child: const Text('등록'),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => SongCreateDialog(initialTitle: initialTitle),
     );
-
-    if (result == null || !mounted) return;
-    try {
-      final res = await dio.post('songs', data: result);
-      final song = Map<String, dynamic>.from(res.data as Map);
-      setState(() {
-        _songs.insert(0, song);
-        _selected = song;
-        _selectedKey = song['defaultKey'] as String? ?? '';
-        _search = '';
-      });
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('등록 실패: $e')));
-    }
+    if (song == null || !mounted) return;
+    _searchController.clear();
+    setState(() {
+      _songs.insert(0, song);
+      _selected = song;
+      _selectedKey = song['defaultKey'] as String? ?? '';
+      _search = '';
+    });
   }
 
   Future<void> _add() async {
@@ -183,6 +133,7 @@ class _AddSongSheetState extends State<AddSongSheet> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: TextField(
+              controller: _searchController,
               autofocus: true,
               decoration: InputDecoration(
                 hintText: '곡명, 아티스트 검색',
@@ -267,7 +218,9 @@ class _AddSongSheetState extends State<AddSongSheet> {
                           ),
                           items: [
                             DropdownMenuItem(value: '', child: Text('기본 (${_selected!['defaultKey'] ?? '없음'})')),
-                            ..._kKeys.map((k) => DropdownMenuItem(value: k, child: Text(k))),
+                            ...kSongKeys.map(
+                              (k) => DropdownMenuItem(value: k, child: Text(k)),
+                            ),
                           ],
                           onChanged: (v) => setState(() => _selectedKey = v ?? ''),
                         ),

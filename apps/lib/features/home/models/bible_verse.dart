@@ -4,6 +4,8 @@ class BibleVerse {
   final int chapter;
   final int verse;
 
+  String get reference => '$book $chapter:$verse';
+
   BibleVerse({
     required this.content,
     required this.book,
