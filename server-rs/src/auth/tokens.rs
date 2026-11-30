@@ -27,9 +27,9 @@ pub async fn authenticate(app: &App, token: Option<&str>, refresh: bool) -> Resu
     validation.leeway = 0;
     validation.validate_aud = false;
     validation.validate_nbf = true;
-    let mut user = decode::<User>(token, &DecodingKey::from_secret(secret.as_bytes()), &validation)
-        .map_err(|_| Error::unauthorized())?
-        .claims;
+    let key = DecodingKey::from_secret(secret.as_bytes()).map_err(Error::internal)?;
+    let mut user =
+        decode::<User>(token, &key, &validation).map_err(|_| Error::unauthorized())?.claims;
     if user.sub.is_empty()
         || user.exp > 9_007_199_254_740_991
         || user.exp <= chrono::Utc::now().timestamp() as u64
