@@ -6,6 +6,7 @@ import '../providers/orgs_provider.dart';
 import '../widgets/org_widgets.dart';
 import '../widgets/team_invite_dialog.dart';
 import 'room_chat_screen.dart';
+import 'team_members_screen.dart';
 
 part 'team_dialogs.dart';
 
@@ -24,65 +25,10 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
     );
   }
 
-  void _showMembers(Organization org, String myUserId) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('${org.name} 멤버 (${org.members.length}명)'),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: ListView.builder(
-            shrinkWrap: true,
-            itemCount: org.members.length,
-            itemBuilder: (_, i) {
-              final m = org.members[i];
-              final roleLabel = m.role == 'leader'
-                  ? '리더'
-                  : m.role == 'sub_leader'
-                  ? '부리더'
-                  : '';
-              return ListTile(
-                dense: true,
-                title: Row(
-                  children: [
-                    Text(m.name, style: const TextStyle(fontSize: 14)),
-                    if (m.userId == myUserId) ...[
-                      const SizedBox(width: 4),
-                      Text(
-                        '(나)',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Theme.of(
-                            ctx,
-                          ).colorScheme.onSurface.withValues(alpha: 0.4),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                subtitle: Text(m.email, style: const TextStyle(fontSize: 12)),
-                trailing: roleLabel.isNotEmpty
-                    ? Text(
-                        roleLabel,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Theme.of(ctx).colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      )
-                    : null,
-              );
-            },
-          ),
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('닫기'),
-          ),
-        ],
-      ),
-    );
+  void _showMembers(String orgId) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => TeamMembersScreen(orgId: orgId)));
   }
 
   @override
@@ -243,7 +189,7 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
             onAddRoom: () => _showCreateRoom(org),
             onDeleteRoom: (room) => _confirmDeleteRoom(org, room),
             onLeave: () => _confirmLeaveOrg(org, org.createdBy == myUserId),
-            onMembers: () => _showMembers(org, myUserId),
+            onMembers: () => _showMembers(org.id),
           );
         }),
       ],

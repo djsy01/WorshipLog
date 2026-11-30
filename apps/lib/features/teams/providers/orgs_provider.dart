@@ -131,14 +131,7 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
       state = state.copyWith(
         orgs: state.orgs
             .map((o) => o.id == orgId
-                ? Organization(
-                    id: o.id,
-                    name: o.name,
-                    description: o.description,
-                    createdBy: o.createdBy,
-                    members: o.members,
-                    rooms: [...o.rooms, room],
-                  )
+                ? o.copyWith(rooms: [...o.rooms, room])
                 : o)
             .toList(),
       );
@@ -154,14 +147,7 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
       state = state.copyWith(
         orgs: state.orgs
             .map((o) => o.id == orgId
-                ? Organization(
-                    id: o.id,
-                    name: o.name,
-                    description: o.description,
-                    createdBy: o.createdBy,
-                    members: o.members,
-                    rooms: o.rooms.where((r) => r.id != roomId).toList(),
-                  )
+                ? o.copyWith(rooms: o.rooms.where((r) => r.id != roomId).toList())
                 : o)
             .toList(),
       );
@@ -169,6 +155,65 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
     } catch (_) {
       return false;
     }
+  }
+
+  Future<String?> kickMember(String orgId, String userId) async {
+    try {
+      await dio.delete('organizations/$orgId/members/$userId');
+      if (mounted) {
+        _updateOrg(orgId, (org) => org.copyWith(
+          members: org.members.where((member) => member.userId != userId).toList(),
+        ));
+      }
+      return null;
+    } catch (error) {
+      return _errorMessage(error, '멤버 추방에 실패했습니다.');
+    }
+  }
+
+  Future<String?> transferLeader(String orgId, String userId) =>
+      _changeMemberRole(
+        orgId,
+        'organizations/$orgId/members/$userId/transfer',
+        '방장 이전에 실패했습니다.',
+      );
+
+  Future<String?> setSubLeader(String orgId, String userId, bool isSubLeader) =>
+      _changeMemberRole(
+        orgId,
+        'organizations/$orgId/members/$userId/sub-leader',
+        '부방장 설정에 실패했습니다.',
+        data: {'isSubLeader': isSubLeader},
+      );
+
+  Future<String?> _changeMemberRole(
+    String orgId,
+    String path,
+    String failure, {
+    Map<String, bool>? data,
+  }) async {
+    try {
+      final res = await dio.patch(path, data: data);
+      final org = Organization.fromJson(res.data as Map<String, dynamic>);
+      if (mounted) _updateOrg(orgId, (_) => org);
+      return null;
+    } catch (error) {
+      return _errorMessage(error, failure);
+    }
+  }
+
+  void _updateOrg(String orgId, Organization Function(Organization) update) {
+    state = state.copyWith(
+      orgs: [
+        for (final org in state.orgs) org.id == orgId ? update(org) : org,
+      ],
+    );
+  }
+
+  String _errorMessage(Object error, String fallback) {
+    final body = error is DioException ? error.response?.data : null;
+    final message = body is Map ? body['message'] : null;
+    return message is String ? message : fallback;
   }
 
   Future<(bool, String)> inviteByEmail(String orgId, String email) async {
@@ -179,10 +224,8 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
       );
       final message = res.data?['message'];
       return (true, message is String ? message : '$email님께 초대장을 보냈습니다.');
-    } on DioException catch (e) {
-      final body = e.response?.data;
-      final message = body is Map ? body['message'] : null;
-      return (false, message is String ? message : '초대에 실패했습니다.');
+    } catch (error) {
+      return (false, _errorMessage(error, '초대에 실패했습니다.'));
     }
   }
 

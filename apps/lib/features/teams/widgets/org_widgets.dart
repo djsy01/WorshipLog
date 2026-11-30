@@ -59,7 +59,7 @@ class OrgSection extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.people_outline, size: 18),
                 onPressed: onMembers,
-                tooltip: '멤버 보기',
+                tooltip: '멤버 관리',
               ),
               PopupMenuButton<String>(
                 iconSize: 18,

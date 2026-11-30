@@ -56,6 +56,16 @@ class Organization {
     required this.rooms,
   });
 
+  Organization copyWith({List<OrgMember>? members, List<OrgRoom>? rooms}) =>
+      Organization(
+        id: id,
+        name: name,
+        description: description,
+        createdBy: createdBy,
+        members: members ?? this.members,
+        rooms: rooms ?? this.rooms,
+      );
+
   String roleOf(String userId) =>
       members.where((member) => member.userId == userId).firstOrNull?.role ??
       'member';
