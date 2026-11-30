@@ -1,0 +1,9 @@
+[advisories]
+ignore = [
+    # rsa 0.9.10 is lockfile-only via sqlx-mysql in SQLx 0.8. Firebase signing
+    # uses patched rsa 0.10.0. Recheck when upgrading SQLx or enabling MySQL.
+    "RUSTSEC-2023-0071",
+    # libsqlite3-sys 0.30.1 is lockfile-only via sqlx-sqlite in SQLx 0.8.
+    # Recheck when upgrading SQLx or enabling SQLite.
+    "RUSTSEC-2026-0459",
+]
