@@ -1,0 +1,33 @@
+name: Rust Server Audit
+
+on:
+  pull_request:
+    paths:
+      - server-rs/Cargo.toml
+      - server-rs/Cargo.lock
+      - server-rs/.cargo/audit.toml
+      - .github/workflows/server-rs-audit.yml
+  push:
+    branches: [master]
+    paths:
+      - server-rs/Cargo.toml
+      - server-rs/Cargo.lock
+      - server-rs/.cargo/audit.toml
+      - .github/workflows/server-rs-audit.yml
+  schedule:
+    - cron: '31 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: server-rs
+    steps:
+      - uses: actions/checkout@v6
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit
