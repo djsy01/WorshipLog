@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../community/screens/community_screen.dart';
 import '../../contis/screens/conti_detail_screen.dart';
+import '../../meditation/screens/meditation_screen.dart';
 import '../../shell/screens/shell_screen.dart';
 import '../models/conti_summary.dart';
 
@@ -97,7 +99,9 @@ class HomeQuickActions extends ConsumerWidget {
             icon: '✝️',
             label: '커뮤니티',
             desc: '크리스천과 신앙을 나눠보세요',
-            onTap: () {},
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const CommunityScreen()),
+            ),
           ),
         ),
         const SizedBox(width: 12),
@@ -106,7 +110,9 @@ class HomeQuickActions extends ConsumerWidget {
             icon: '📖',
             label: '말씀 묵상',
             desc: '오늘의 말씀 묵상 기록',
-            onTap: () {},
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const MeditationScreen()),
+            ),
           ),
         ),
       ],
