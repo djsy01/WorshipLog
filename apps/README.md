@@ -125,7 +125,8 @@ flutter build ios --dart-define-from-file=env.json
 - 릴리스 키: `~/.android-keys/worshiplog-release.jks` (저장소 밖, 인증서 SHA-256 `61:E2:BD:CC:…:1B:10:93`)
 - 비밀번호 등: `~/.android-keys/worshiplog-key.properties`
 - `apps/android/key.properties`는 위 파일을 가리키는 심볼릭 링크입니다 (gitignore).
-- `build.gradle.kts`는 `key.properties`가 있으면 릴리스 키로, 없으면 경고를 남기고 디버그 키로 서명합니다. 그래서 CI 빌드는 현재 디버그 서명입니다.
+- Android 릴리스 빌드는 `android/key.properties`와 운영 `API_URL`이 필요합니다. 설정이 빠졌거나 API 주소가 로컬이면 빌드가 실패합니다.
+- CI는 GitHub Secrets의 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`로 릴리스 서명을 복원하고 운영 API 주소를 주입합니다.
 - **키를 잃어버리면 기존 설치본에 업데이트를 설치할 수 없습니다.** 두 파일을 따로 백업해 두세요.
 
 ### 새 버전 배포
