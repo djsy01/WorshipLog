@@ -4,6 +4,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../models/organization.dart';
 import '../providers/orgs_provider.dart';
 import '../widgets/org_widgets.dart';
+import '../widgets/rename_dialog.dart';
 import '../widgets/team_invite_dialog.dart';
 import 'room_chat_screen.dart';
 import 'team_members_screen.dart';
@@ -188,6 +189,8 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
             ),
             onInvite: () => _showInviteDialog(org),
             onAddRoom: () => _showCreateRoom(org),
+            onRenameOrg: () => _showRename(org),
+            onRenameRoom: (room) => _showRename(org, room),
             onDeleteRoom: (room) => _confirmDeleteRoom(org, room),
             onLeave: () => _confirmLeaveOrg(org, org.createdBy == myUserId),
             onMembers: () => _showMembers(org.id),

@@ -56,10 +56,14 @@ class Organization {
     required this.rooms,
   });
 
-  Organization copyWith({List<OrgMember>? members, List<OrgRoom>? rooms}) =>
+  Organization copyWith({
+    String? name,
+    List<OrgMember>? members,
+    List<OrgRoom>? rooms,
+  }) =>
       Organization(
         id: id,
-        name: name,
+        name: name ?? this.name,
         description: description,
         createdBy: createdBy,
         members: members ?? this.members,

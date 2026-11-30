@@ -10,6 +10,8 @@ class OrgSection extends StatelessWidget {
   final void Function(OrgRoom) onRoomTap;
   final VoidCallback onInvite;
   final VoidCallback onAddRoom;
+  final VoidCallback onRenameOrg;
+  final void Function(OrgRoom) onRenameRoom;
   final void Function(OrgRoom) onDeleteRoom;
   final VoidCallback onLeave;
   final VoidCallback onMembers;
@@ -23,6 +25,8 @@ class OrgSection extends StatelessWidget {
     required this.onRoomTap,
     required this.onInvite,
     required this.onAddRoom,
+    required this.onRenameOrg,
+    required this.onRenameRoom,
     required this.onDeleteRoom,
     required this.onLeave,
     required this.onMembers,
@@ -66,12 +70,14 @@ class OrgSection extends StatelessWidget {
                 onSelected: (v) {
                   if (v == 'invite') onInvite();
                   if (v == 'add_room') onAddRoom();
+                  if (v == 'rename') onRenameOrg();
                   if (v == 'leave') onLeave();
                 },
                 itemBuilder: (_) => [
                   if (org.roleOf(myUserId) == 'leader')
                     const PopupMenuItem(value: 'invite', child: Text('팀 초대')),
                   if (canManageRooms) ...[
+                    const PopupMenuItem(value: 'rename', child: Text('이름 변경')),
                     const PopupMenuItem(
                       value: 'add_room',
                       child: Text('채팅방 만들기'),
@@ -140,11 +146,17 @@ class OrgSection extends StatelessWidget {
                                     fontWeight: FontWeight.bold)),
                           ),
                         if (canManageRooms)
-                          IconButton(
-                            icon: Icon(Icons.delete_outline,
-                                size: 16,
-                                color: cs.onSurface.withValues(alpha: 0.4)),
-                            onPressed: () => onDeleteRoom(room),
+                          PopupMenuButton<String>(
+                            iconSize: 18,
+                            tooltip: '채팅방 설정',
+                            onSelected: (action) {
+                              if (action == 'rename') onRenameRoom(room);
+                              if (action == 'delete') onDeleteRoom(room);
+                            },
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(value: 'rename', child: Text('이름 변경')),
+                              PopupMenuItem(value: 'delete', child: Text('삭제')),
+                            ],
                           )
                         else
                           const Icon(Icons.chevron_right),

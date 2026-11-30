@@ -118,6 +118,20 @@ extension _TeamDialogs on _TeamScreenState {
     );
   }
 
+  void _showRename(Organization org, [OrgRoom? room]) {
+    final notifier = ref.read(orgsProvider.notifier);
+    showDialog<void>(
+      context: context,
+      builder: (_) => RenameDialog(
+        label: room == null ? '팀' : '채팅방',
+        initialName: room?.name ?? org.name,
+        onSave: (name) => room == null
+            ? notifier.renameOrg(org.id, name)
+            : notifier.renameRoom(org.id, room.id, name),
+      ),
+    );
+  }
+
   void _confirmDeleteRoom(Organization org, OrgRoom room) {
     showDialog(
       context: context,
