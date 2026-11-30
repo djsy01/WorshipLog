@@ -1,10 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/songs_provider.dart';
+import '../../auth/providers/auth_provider.dart';
+import '../../home/models/bible_verse.dart';
 import '../models/song.dart';
-import '../widgets/song_widgets.dart';
+import '../providers/song_lookup_provider.dart';
+import '../providers/songs_provider.dart';
+import '../widgets/song_create_dialog.dart';
 import '../widgets/song_detail_sheet.dart';
+import '../widgets/song_widgets.dart';
+import '../widgets/songs_verse_card.dart';
 
 class SongsScreen extends ConsumerStatefulWidget {
   final String? initialQuery;
@@ -24,7 +29,11 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
     if (widget.initialQuery != null) {
       _searchCtrl.text = widget.initialQuery!;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(songsProvider.notifier).fetch(widget.initialQuery);
+        if (mounted) {
+          ref
+              .read(songsProvider.notifier)
+              .setSearchAndFetch(widget.initialQuery!);
+        }
       });
     }
   }
@@ -53,11 +62,71 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
     );
   }
 
+  void _searchByVerse(String reference) {
+    _debounce?.cancel();
+    FocusScope.of(context).unfocus();
+    _searchCtrl.value = TextEditingValue(
+      text: reference,
+      selection: TextSelection.collapsed(offset: reference.length),
+    );
+    ref.read(songsProvider.notifier).setSearchAndFetch(reference);
+  }
+
+  Widget _results(SongsState state, AsyncValue<BibleVerse?> verse) {
+    final songs = state.filtered;
+    final notifier = ref.read(songsProvider.notifier);
+    return RefreshIndicator(
+      onRefresh: () => notifier.fetch(state.search),
+      child: ListView.separated(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        itemCount: state.isLoading || state.error != null || songs.isEmpty
+            ? 2
+            : songs.length + 1,
+        separatorBuilder: (_, _) => const SizedBox(height: 8),
+        itemBuilder: (context, i) {
+          if (i == 0) {
+            return SongsVerseCard(
+              verse: verse,
+              onSearch: _searchByVerse,
+              onRetry: () => ref.invalidate(songsVerseProvider),
+            );
+          }
+          if (state.isLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (state.error != null) {
+            return SongsErrorState(
+              message: state.error!,
+              onRetry: () => notifier.fetch(state.search),
+            );
+          }
+          if (songs.isEmpty) {
+            return SongsEmptyState(
+              search: state.search,
+              category: state.selectedCategory,
+            );
+          }
+          final song = songs[i - 1];
+          return SongListCard(
+            song: song,
+            onTap: () => _showDetail(context, song),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(songsProvider);
+    final verse = ref.watch(songsVerseProvider);
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isAuthenticated = ref.watch(
+      authProvider.select((state) => state.status == AuthStatus.authenticated),
+    );
 
     if (_searchCtrl.text != state.search) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -78,6 +147,17 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
           title: const Text('찬양 검색', style: TextStyle(fontWeight: FontWeight.bold)),
           centerTitle: true,
           automaticallyImplyLeading: false,
+          actions: [
+            if (isAuthenticated)
+              IconButton(
+                tooltip: '새 찬양 등록',
+                icon: const Icon(Icons.add),
+                onPressed: () => showDialog<Map<String, dynamic>>(
+                  context: context,
+                  builder: (_) => const SongCreateDialog(),
+                ),
+              ),
+          ],
         ),
         Container(
           color: isDark ? const Color(0xFF111827) : Colors.white,
@@ -129,26 +209,7 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
           ),
         ),
         Divider(height: 1, color: cs.outline.withValues(alpha: 0.3)),
-        Expanded(
-          child: state.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : state.error != null
-              ? SongsErrorState(message: state.error!, onRetry: () => ref.read(songsProvider.notifier).fetch())
-              : state.filtered.isEmpty
-              ? SongsEmptyState(search: state.search, category: state.selectedCategory)
-              : RefreshIndicator(
-                  onRefresh: () => ref.read(songsProvider.notifier).fetch(state.search.isNotEmpty ? state.search : null),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    itemCount: state.filtered.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (context, i) => SongListCard(
-                      song: state.filtered[i],
-                      onTap: () => _showDetail(context, state.filtered[i]),
-                    ),
-                  ),
-                ),
-        ),
+        Expanded(child: _results(state, verse)),
       ],
     );
   }

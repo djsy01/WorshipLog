@@ -7,6 +7,7 @@ import '../providers/songs_provider.dart';
 import '../models/song.dart';
 import 'song_widgets.dart';
 import 'song_sheet_picker_card.dart';
+import 'song_scripture_field.dart';
 
 export 'song_sheet_picker_card.dart';
 
@@ -166,7 +167,7 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    TextField(controller: _scriptureCtrl, decoration: const InputDecoration(labelText: '말씀 구절 (예: 시 23:1)')),
+                    SongScriptureField(controller: _scriptureCtrl),
                     const SizedBox(height: 12),
                     TextField(controller: _lyricsCtrl, maxLines: 5, decoration: const InputDecoration(labelText: '가사', alignLabelWithHint: true)),
                     if (canManageSheet) const SizedBox(height: 16),
