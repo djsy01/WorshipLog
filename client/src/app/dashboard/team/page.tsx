@@ -11,7 +11,8 @@ import { TeamDetailPanel } from './TeamDetailPanel';
 import { TeamCreateModal } from './TeamCreateModal';
 import { TeamJoinModal } from './TeamJoinModal';
 import { TeamInviteModal } from './TeamInviteModal';
-import { RoomCreateModal } from './RoomCreateModal';
+import { TeamNameModal } from './TeamNameModal';
+import { useTeamRename } from './useTeamRename';
 import { TeamMembersModal } from './TeamMembersModal';
 import { useTeamActions } from './useTeamActions';
 import { useTeamOrder } from './useTeamOrder';
@@ -156,6 +157,7 @@ function TeamWorkspace({ user }: { user: ReturnType<typeof useStoredUser> }) {
     clearSelection: () => { setSelectedOrgId(null); setSelectedRoomId(null); },
   });
 
+  const { target, setTarget, rename } = useTeamRename(getToken, setOrgs);
   const token = useAccessToken() ?? '';
 
   useTeamPolling({ selectedRoomId, orgCount: orgs.length, setMessages, setOrgs, setUnreadCounts });
@@ -193,6 +195,7 @@ function TeamWorkspace({ user }: { user: ReturnType<typeof useStoredUser> }) {
                 onViewMembers={(orgId) => setMembersOrgId(orgId)}
                 onMoveOrg={moveOrg}
                 onMoveRoom={moveRoom}
+                onRename={setTarget}
                 unreadCounts={unreadCounts}
               />
             )}
@@ -256,7 +259,11 @@ function TeamWorkspace({ user }: { user: ReturnType<typeof useStoredUser> }) {
         />
       )}
       {roomCreateOrgId && (
-        <RoomCreateModal onSubmit={handleCreateRoom} onClose={() => setRoomCreateOrgId(null)} />
+        <TeamNameModal onSubmit={handleCreateRoom} onClose={() => setRoomCreateOrgId(null)} />
+      )}
+      {target && (
+        <TeamNameModal initialName={target.name} label={target.roomId ? '채팅방 이름' : '팀 이름'}
+          title={target.roomId ? '채팅방 이름 변경' : '팀 이름 변경'} onSubmit={rename} onClose={() => setTarget(null)} />
       )}
       {membersOrg && (
         <TeamMembersModal

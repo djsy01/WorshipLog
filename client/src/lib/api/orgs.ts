@@ -54,6 +54,9 @@ export const orgsApi = {
   create: (token: string, body: { name: string; description?: string }) =>
     request<Organization>('/organizations', { method: 'POST', headers: authHeaders(token), body: JSON.stringify(body) }),
 
+  rename: (token: string, orgId: string, body: { name: string; description?: string }) =>
+    request<Organization>(`/organizations/${orgId}`, { method: 'PATCH', headers: authHeaders(token), body: JSON.stringify(body) }),
+
   remove: (token: string, orgId: string) =>
     request<{ message: string }>(`/organizations/${orgId}`, { method: 'DELETE', headers: authHeaders(token) }),
 
@@ -91,6 +94,9 @@ export const orgsApi = {
 export const roomsApi = {
   create: (token: string, body: { orgId: string; name: string; description?: string }) =>
     request<OrgRoom>('/rooms', { method: 'POST', headers: authHeaders(token), body: JSON.stringify(body) }),
+
+  rename: (token: string, roomId: string, body: { name: string; description?: string }) =>
+    request<Omit<OrgRoom, '_count'>>(`/rooms/${roomId}`, { method: 'PATCH', headers: authHeaders(token), body: JSON.stringify(body) }),
 
   remove: (token: string, roomId: string) =>
     request<{ message: string }>(`/rooms/${roomId}`, { method: 'DELETE', headers: authHeaders(token) }),
