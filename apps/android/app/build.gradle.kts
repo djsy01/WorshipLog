@@ -9,7 +9,7 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-val releasePropertiesFile = rootProject.file("key.properties")
+val releasePropertiesFile = rootProject.file("key.properties").takeIf { it.isFile }
 gradle.taskGraph.whenReady {
     if (allTasks.none { it.project == project && it.name.contains("Release") }) return@whenReady
     val apiUrl = providers.gradleProperty("dart-defines").orNull.orEmpty().split(',')
@@ -21,6 +21,8 @@ gradle.taskGraph.whenReady {
         host in setOf("localhost", "[::1]") || host.startsWith("127.")) {
         throw GradleException("Android release requires a non-local API_URL. Pass --dart-define-from-file=env.json with the production API URL.")
     }
+    if (releasePropertiesFile == null)
+        throw GradleException("Android release requires android/key.properties. Provide it with the release keystore path and credentials.")
 }
 android {
     namespace = "com.worshiplog.apps"
@@ -33,10 +35,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
+    kotlinOptions { jvmTarget = JavaVersion.VERSION_17.toString() }
     defaultConfig {
         applicationId = "com.worshiplog.apps"
         minSdk = flutter.minSdkVersion
@@ -44,27 +43,18 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
-    if (releasePropertiesFile.exists()) {
+    releasePropertiesFile?.let { propertiesFile ->
         val properties = Properties()
-        releasePropertiesFile.inputStream().use(properties::load)
+        propertiesFile.inputStream().use(properties::load)
         signingConfigs.create("release") {
             storeFile = file(properties.getProperty("storeFile"))
             storePassword = properties.getProperty("storePassword")
             keyAlias = properties.getProperty("keyAlias")
             keyPassword = properties.getProperty("keyPassword")
-        }
-    } else {
-        logger.warn("Release keystore configuration (key.properties) was not found. The release build is debug-signed.")
-    }
-    buildTypes {
-        release {
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            enableV1Signing = true
         }
     }
+    buildTypes.named("release") { signingConfig = signingConfigs.findByName("release") }
 }
-flutter {
-    source = "../.."
-}
-dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-}
+flutter { source = "../.." }
+dependencies { coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4") }
