@@ -79,11 +79,14 @@ class SongsState {
 const _sentinel = Object();
 
 class SongsNotifier extends StateNotifier<SongsState> {
+  int _requestId = 0;
+
   SongsNotifier() : super(const SongsState(isLoading: true)) {
     fetch();
   }
 
   Future<void> fetch([String? query]) async {
+    final requestId = ++_requestId;
     state = state.copyWith(isLoading: true, error: null);
     try {
       final res = await dio.get(
@@ -95,9 +98,14 @@ class SongsNotifier extends StateNotifier<SongsState> {
       final songs = (res.data as List)
           .map((e) => Song.fromJson(e as Map<String, dynamic>))
           .toList();
+      if (!mounted || requestId != _requestId) return;
       state = state.copyWith(songs: songs, isLoading: false);
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+    } catch (_) {
+      if (!mounted || requestId != _requestId) return;
+      state = state.copyWith(
+        isLoading: false,
+        error: '찬양 목록을 불러오지 못했습니다.',
+      );
     }
   }
 

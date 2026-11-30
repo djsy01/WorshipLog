@@ -192,11 +192,14 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: Navigator.canPop(context)
+        leading: Navigator.of(context).canPop()
             ? const BackButton()
             : Padding(
                 padding: const EdgeInsets.all(10),
-                child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
+                child: Image.asset(
+                  'assets/images/logo.png',
+                  fit: BoxFit.contain,
+                ),
               ),
         title: const Text('콘티 편집', style: TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,

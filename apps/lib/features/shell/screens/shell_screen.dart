@@ -2,20 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../contis/screens/contis_screen.dart';
 import '../../home/screens/home_screen.dart';
+import '../../settings/screens/settings_screen.dart';
 import '../../songs/screens/songs_screen.dart';
 import '../../teams/screens/team_screen.dart';
-
-final shellTabProvider = StateProvider<int>((ref) => 0);
+import '../providers/shell_tab_provider.dart';
 
 // 탭별 Navigator 키 — 탭 내부에서 상세 페이지를 push 해도 footer nav가 유지됨
 final homeNavKey = GlobalKey<NavigatorState>();
 final contisNavKey = GlobalKey<NavigatorState>();
 final teamNavKey = GlobalKey<NavigatorState>();
+final settingsNavKey = GlobalKey<NavigatorState>();
 
 class ShellScreen extends ConsumerWidget {
   const ShellScreen({super.key});
-
-  static const _labels = ['홈', '찬양검색', '콘티', '팀스페이스', '설정'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,31 +25,18 @@ class ShellScreen extends ConsumerWidget {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        final navKey = index == 0
-            ? homeNavKey
-            : index == 2
-            ? contisNavKey
-            : index == 3
-            ? teamNavKey
-            : null;
+        final navKey = switch (index) {
+          0 => homeNavKey,
+          contisTabIndex => contisNavKey,
+          3 => teamNavKey,
+          4 => settingsNavKey,
+          _ => null,
+        };
         if (navKey?.currentState?.canPop() == true) {
           navKey!.currentState!.pop();
         }
       },
       child: Scaffold(
-        appBar: index == 0 || index == 1 || index == 2 || index == 3
-            ? null
-            : AppBar(
-                leading: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
-                ),
-                title: Text(
-                  _labels[index],
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                centerTitle: true,
-              ),
         body: IndexedStack(
           index: index,
           children: [
@@ -75,11 +61,10 @@ class ShellScreen extends ConsumerWidget {
                 builder: (_) => const TeamScreen(),
               ),
             ),
-            Center(
-              child: Text(
-                '설정 준비 중',
-                style: TextStyle(color: Colors.grey[500], fontSize: 16),
-              ),
+            Navigator(
+              key: settingsNavKey,
+              onGenerateRoute: (_) =>
+                  MaterialPageRoute(builder: (_) => const SettingsScreen()),
             ),
           ],
         ),
