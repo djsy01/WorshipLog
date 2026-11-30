@@ -17,10 +17,16 @@ class AuthState {
 }
 
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier() : super(AuthState(status: AuthStatus.unknown)) {
+  AuthNotifier({
+    Future<String?> Function() getNotificationToken =
+        NotificationService.getToken,
+  }) : _getNotificationToken = getNotificationToken,
+       super(AuthState(status: AuthStatus.unknown)) {
     onAuthFailed = () => state = AuthState(status: AuthStatus.unauthenticated);
     _checkAuth();
   }
+
+  final Future<String?> Function() _getNotificationToken;
 
   Future<void> _checkAuth() async {
     final token = await TokenStorage.getAccessToken();
@@ -47,7 +53,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       state = AuthState(status: AuthStatus.authenticated, user: auth.user);
       // FCM 토큰 서버 등록
-      final fcmToken = await NotificationService.getToken();
+      final fcmToken = await _getNotificationToken();
       if (fcmToken != null) {
         await NotificationService.saveTokenToServer(fcmToken);
       }
