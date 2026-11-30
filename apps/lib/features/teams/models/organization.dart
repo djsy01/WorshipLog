@@ -78,6 +78,22 @@ class Organization {
     return role == 'leader' || role == 'sub_leader';
   }
 
+  ({bool kick, bool transfer, bool toggleSubLeader}) memberPermissions(
+    String userId,
+    OrgMember target,
+  ) {
+    final role = roleOf(userId);
+    final canTarget = target.userId != userId && target.role != 'leader';
+    final canChangeRole = canTarget && role == 'leader';
+    return (
+      kick:
+          canChangeRole ||
+          (canTarget && role == 'sub_leader' && target.role == 'member'),
+      transfer: canChangeRole,
+      toggleSubLeader: canChangeRole,
+    );
+  }
+
   factory Organization.fromJson(Map<String, dynamic> json) => Organization(
     id: json['id'] as String,
     name: json['name'] as String,

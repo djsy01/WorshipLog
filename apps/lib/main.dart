@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'firebase_options.dart';
 import 'package:go_router/go_router.dart';
 import 'core/notification_service.dart';
+import 'features/auth/auth_redirect.dart';
 import 'features/auth/providers/auth_provider.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/auth/screens/register_screen.dart';
@@ -115,18 +116,8 @@ class WorshipLogApp extends ConsumerWidget {
 
     final router = GoRouter(
       initialLocation: '/home',
-      redirect: (context, state) {
-        final isAuth = authState.status == AuthStatus.authenticated;
-        final isUnknown = authState.status == AuthStatus.unknown;
-        final isAuthRoute =
-            state.matchedLocation == '/login' ||
-            state.matchedLocation == '/register';
-
-        if (isUnknown) return '/splash';
-        if (!isAuth && !isAuthRoute) return '/login';
-        if (isAuth && isAuthRoute) return '/home';
-        return null;
-      },
+      redirect: (_, state) =>
+          authRedirect(authState.status, state.matchedLocation),
       routes: [
         GoRoute(path: '/splash', builder: (ctx, s) => const _SplashScreen()),
         GoRoute(path: '/login', builder: (ctx, s) => const LoginScreen()),
