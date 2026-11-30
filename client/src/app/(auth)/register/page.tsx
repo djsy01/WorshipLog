@@ -82,18 +82,19 @@ export default function RegisterPage() {
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">이름</label>
-                        <input type="text" required value={form.name} onChange={set('name')} placeholder="홍길동" className={inputCls} />
+                        <label htmlFor="register-name" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">이름</label>
+                        <input id="register-name" type="text" required value={form.name} onChange={set('name')} placeholder="홍길동" className={inputCls} />
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">이메일</label>
-                        <input type="email" required value={form.email} onChange={set('email')} placeholder="you@example.com" className={inputCls} />
+                        <label htmlFor="register-email" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">이메일</label>
+                        <input id="register-email" type="email" required value={form.email} onChange={set('email')} placeholder="you@example.com" className={inputCls} />
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">비밀번호</label>
+                        <label htmlFor="register-password" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">비밀번호</label>
                         <input
+                            id="register-password"
                             type="password"
                             required
                             value={form.password}
@@ -108,8 +109,8 @@ export default function RegisterPage() {
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">비밀번호 확인</label>
-                        <input type="password" required value={form.confirm} onChange={set('confirm')} placeholder="••••••" className={inputCls} />
+                        <label htmlFor="register-confirm" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">비밀번호 확인</label>
+                        <input id="register-confirm" type="password" required value={form.confirm} onChange={set('confirm')} placeholder="••••••" className={inputCls} />
                     </div>
 
                     {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-900/30 dark:text-red-400">{error}</p>}
