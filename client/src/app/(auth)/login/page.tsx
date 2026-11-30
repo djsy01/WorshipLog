@@ -87,8 +87,9 @@ function LoginForm({ registered, email }: { registered: boolean; email: string }
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">이메일</label>
+                        <label htmlFor="login-email" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">이메일</label>
                         <input
+                            id="login-email"
                             type="email"
                             required
                             value={form.email}
@@ -99,8 +100,9 @@ function LoginForm({ registered, email }: { registered: boolean; email: string }
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">비밀번호</label>
+                        <label htmlFor="login-password" className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">비밀번호</label>
                         <input
+                            id="login-password"
                             type="password"
                             required
                             value={form.password}

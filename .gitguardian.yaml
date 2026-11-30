@@ -1,0 +1,7 @@
+# GitGuardian 설정: 테스트 코드의 가짜 값(테스트용 비밀번호 등)은 검사에서 제외합니다.
+version: 2
+secret:
+  ignored_paths:
+    - "client/tests/**"
+    - "apps/test/**"
+    - "apps/integration_test/**"

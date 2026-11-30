@@ -26,9 +26,11 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
     response = await send();
   }
 
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.message ?? '요청에 실패했습니다.');
-  return data as T;
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new Error(data?.message ?? '요청에 실패했습니다.');
+  }
+  return (await response.json()) as T;
 }
 
 export function uploadFile<T>(path: string, token: string, file: File): Promise<T> {
