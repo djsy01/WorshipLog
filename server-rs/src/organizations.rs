@@ -9,6 +9,7 @@ use sqlx::PgPool;
 mod details;
 mod invites;
 mod members;
+mod rename;
 pub use details::{details, org};
 
 pub async fn role(pool: &PgPool, org: &str, user: &str) -> Result<Option<String>> {
@@ -19,8 +20,10 @@ pub async fn role(pool: &PgPool, org: &str, user: &str) -> Result<Option<String>
         .await?)
 }
 
+pub const MANAGER_ROLES: [&str; 2] = ["leader", "sub_leader"];
+
 pub fn manager(role: Option<&str>) -> bool {
-    matches!(role, Some("leader" | "sub_leader"))
+    role.is_some_and(|role| MANAGER_ROLES.contains(&role))
 }
 
 pub async fn handle(op: &str, ctx: Context) -> Result {
@@ -30,6 +33,7 @@ pub async fn handle(op: &str, ctx: Context) -> Result {
     match op {
         "create" => details::create(&ctx).await,
         "list" => details::list(pool, user).await,
+        "rename" => rename::organization(&ctx).await,
         "one" => {
             let value = details(pool, org_id).await?;
             if role(pool, org_id, user).await?.is_none() {

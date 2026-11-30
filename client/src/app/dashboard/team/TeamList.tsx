@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Organization } from '@/lib/api';
+import type { RenameTarget } from './useTeamRename';
 
 interface Props {
   orgs: Organization[];
@@ -13,10 +14,11 @@ interface Props {
   onViewMembers: (orgId: string) => void;
   onMoveOrg: (orgId: string, direction: 'up' | 'down') => void;
   onMoveRoom: (orgId: string, roomId: string, direction: 'up' | 'down') => void;
+  onRename: (target: RenameTarget) => void;
   unreadCounts: Record<string, number>;
 }
 
-export function TeamList({ orgs, selectedRoomId, onSelectRoom, myUserId, onCreateInvite, onLeaveOrg, onCreateRoom, onDeleteRoom, onViewMembers, onMoveOrg, onMoveRoom, unreadCounts }: Props) {
+export function TeamList({ orgs, selectedRoomId, onSelectRoom, myUserId, onCreateInvite, onLeaveOrg, onCreateRoom, onDeleteRoom, onViewMembers, onMoveOrg, onMoveRoom, onRename, unreadCounts }: Props) {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   const closeMenu = () => setOpenMenuId(null);
@@ -51,7 +53,7 @@ export function TeamList({ orgs, selectedRoomId, onSelectRoom, myUserId, onCreat
                     <button
                       onClick={(e) => toggleMenu(`org-${org.id}`, e)}
                       className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300"
-                      title="순서 변경"
+                      title={canManageRooms ? `팀 설정: ${org.name}` : "순서 변경"}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 16 16">
                         <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
@@ -59,6 +61,14 @@ export function TeamList({ orgs, selectedRoomId, onSelectRoom, myUserId, onCreat
                     </button>
                     {openMenuId === `org-${org.id}` && (
                       <div className="absolute right-0 top-full z-20 mt-1 w-32 rounded-xl border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-900">
+                        {canManageRooms && (
+                          <button
+                            onClick={() => { closeMenu(); onRename({ orgId: org.id, name: org.name }); }}
+                            className="block w-full px-3 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800"
+                          >
+                            이름 변경
+                          </button>
+                        )}
                         <button
                           onClick={() => { onMoveOrg(org.id, 'up'); closeMenu(); }}
                           disabled={orgIdx === 0}
@@ -108,7 +118,7 @@ export function TeamList({ orgs, selectedRoomId, onSelectRoom, myUserId, onCreat
                 {org.rooms.map((room, roomIdx) => (
                   <div
                     key={room.id}
-                    className={`group flex items-center gap-1 rounded-lg px-2 py-1.5 cursor-pointer transition ${
+                    className={`flex items-center gap-1 rounded-lg px-2 py-1.5 cursor-pointer transition ${
                       selectedRoomId === room.id
                         ? 'bg-violet-50 dark:bg-violet-900/20'
                         : 'hover:bg-gray-50 dark:hover:bg-gray-800'
@@ -124,9 +134,10 @@ export function TeamList({ orgs, selectedRoomId, onSelectRoom, myUserId, onCreat
                       </span>
                     )}
                     {canManageRooms && (
-                      <div className={`${openMenuId === `room-${room.id}` ? 'flex' : 'hidden group-hover:flex'} shrink-0 items-center gap-0.5`}>
+                      <div className="flex shrink-0 items-center gap-0.5">
                         <div className="relative">
                           <button
+                            aria-label={`채팅방 설정: ${room.name}`}
                             onClick={(e) => toggleMenu(`room-${room.id}`, e)}
                             className="rounded p-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                           >
@@ -149,6 +160,12 @@ export function TeamList({ orgs, selectedRoomId, onSelectRoom, myUserId, onCreat
                                 className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-30 dark:text-gray-300 dark:hover:bg-gray-800"
                               >
                                 ↓ 아래로 이동
+                              </button>
+                              <button
+                                onClick={(e) => { e.stopPropagation(); closeMenu(); onRename({ orgId: org.id, roomId: room.id, name: room.name }); }}
+                                className="block w-full px-3 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800"
+                              >
+                                이름 변경
                               </button>
                               <div className="my-1 border-t border-gray-100 dark:border-gray-800" />
                               <button

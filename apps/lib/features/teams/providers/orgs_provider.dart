@@ -141,6 +141,36 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
     }
   }
 
+  Future<String?> renameOrg(String orgId, String name) async {
+    try {
+      final res = await dio.patch<Map<String, dynamic>>(
+        'organizations/$orgId', data: {'name': name},
+      );
+      final updated = Organization.fromJson(res.data!);
+      if (mounted) _updateOrg(orgId, (org) => org.copyWith(name: updated.name));
+      return null;
+    } catch (error) {
+      return _errorMessage(error, '팀 이름 변경에 실패했습니다.');
+    }
+  }
+
+  Future<String?> renameRoom(String orgId, String roomId, String name) async {
+    try {
+      final res = await dio.patch<Map<String, dynamic>>(
+        'rooms/$roomId', data: {'name': name},
+      );
+      final updated = OrgRoom.fromJson(res.data!);
+      if (mounted) {
+        _updateOrg(orgId, (org) => org.copyWith(rooms: [
+          for (final room in org.rooms) room.id == roomId ? updated : room,
+        ]));
+      }
+      return null;
+    } catch (error) {
+      return _errorMessage(error, '채팅방 이름 변경에 실패했습니다.');
+    }
+  }
+
   Future<bool> deleteRoom(String orgId, String roomId) async {
     try {
       await dio.delete('rooms/$roomId');

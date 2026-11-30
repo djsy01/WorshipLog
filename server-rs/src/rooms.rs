@@ -7,6 +7,7 @@ use crate::{
 use serde_json::{Value, json};
 
 mod messages;
+mod rename;
 mod stream;
 pub use stream::connect;
 
@@ -37,6 +38,9 @@ pub async fn handle(op: &str, ctx: Context) -> Result {
     let pool = &ctx.app.pool;
     if op == "deleteMessage" {
         return messages::remove(&ctx).await;
+    }
+    if op == "rename" {
+        return rename::room(&ctx).await;
     }
     let org = match op {
         "create" => ctx.text("orgId").unwrap_or_default().to_owned(),
