@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api_client.dart';
 import '../models/organization.dart';
@@ -167,6 +168,21 @@ class OrgsNotifier extends StateNotifier<OrgsState> {
       return true;
     } catch (_) {
       return false;
+    }
+  }
+
+  Future<(bool, String)> inviteByEmail(String orgId, String email) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        'organizations/$orgId/invite-email',
+        data: {'email': email},
+      );
+      final message = res.data?['message'];
+      return (true, message is String ? message : '$email님께 초대장을 보냈습니다.');
+    } on DioException catch (e) {
+      final body = e.response?.data;
+      final message = body is Map ? body['message'] : null;
+      return (false, message is String ? message : '초대에 실패했습니다.');
     }
   }
 
