@@ -4,6 +4,7 @@ import '../../../core/api_client.dart';
 import '../providers/songs_provider.dart';
 import 'song_scripture_field.dart';
 import 'song_widgets.dart';
+import 'spotify_song_search.dart';
 
 class SongCreateDialog extends ConsumerStatefulWidget {
   final String initialTitle;
@@ -71,6 +72,12 @@ class _SongCreateDialogState extends ConsumerState<SongCreateDialog> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 12,
     children: [
+      SpotifySongSearch(
+        title: _title,
+        artist: _artist,
+        tempo: _tempo,
+        onSelected: _onFieldsChanged,
+      ),
       TextField(
         controller: _title,
         onChanged: (_) => _onFieldsChanged(),
