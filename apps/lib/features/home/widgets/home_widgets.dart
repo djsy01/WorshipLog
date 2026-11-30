@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../community/screens/community_screen.dart';
 import '../../contis/screens/conti_detail_screen.dart';
+import '../../meditation/screens/meditation_screen.dart';
+import '../../shell/providers/shell_tab_provider.dart';
 import '../../shell/screens/shell_screen.dart';
 import '../models/conti_summary.dart';
 
@@ -97,7 +100,9 @@ class HomeQuickActions extends ConsumerWidget {
             icon: '✝️',
             label: '커뮤니티',
             desc: '크리스천과 신앙을 나눠보세요',
-            onTap: () {},
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const CommunityScreen()),
+            ),
           ),
         ),
         const SizedBox(width: 12),
@@ -106,7 +111,9 @@ class HomeQuickActions extends ConsumerWidget {
             icon: '📖',
             label: '말씀 묵상',
             desc: '오늘의 말씀 묵상 기록',
-            onTap: () {},
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const MeditationScreen()),
+            ),
           ),
         ),
       ],
@@ -160,12 +167,12 @@ class _QuickActionButton extends StatelessWidget {
   }
 }
 
-class HomeRecentContis extends StatelessWidget {
+class HomeRecentContis extends ConsumerWidget {
   final List<ContiSummary> contis;
   const HomeRecentContis({super.key, required this.contis});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
 
     return Container(
@@ -183,7 +190,8 @@ class HomeRecentContis extends StatelessWidget {
             children: [
               const Text('최근 콘티', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
               TextButton(
-                onPressed: () {},
+                onPressed: () =>
+                    ref.read(shellTabProvider.notifier).state = contisTabIndex,
                 style: TextButton.styleFrom(
                   padding: EdgeInsets.zero,
                   minimumSize: Size.zero,

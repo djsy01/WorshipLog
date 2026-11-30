@@ -7,6 +7,8 @@ import '../providers/songs_provider.dart';
 import '../models/song.dart';
 import 'song_widgets.dart';
 import 'song_sheet_picker_card.dart';
+import 'song_scripture_field.dart';
+import 'spotify_song_search.dart';
 
 export 'song_sheet_picker_card.dart';
 
@@ -142,6 +144,13 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
                     ),
                     const Text('찬양 수정', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
+                    SpotifySongSearch(
+                      title: _titleCtrl,
+                      artist: _artistCtrl,
+                      tempo: _tempoCtrl,
+                      onSelected: () => setState(() {}),
+                    ),
+                    const SizedBox(height: 12),
                     TextField(controller: _titleCtrl, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: '곡명 *')),
                     const SizedBox(height: 12),
                     TextField(controller: _artistCtrl, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: '아티스트 / 찬양팀')),
@@ -166,7 +175,7 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    TextField(controller: _scriptureCtrl, decoration: const InputDecoration(labelText: '말씀 구절 (예: 시 23:1)')),
+                    SongScriptureField(controller: _scriptureCtrl),
                     const SizedBox(height: 12),
                     TextField(controller: _lyricsCtrl, maxLines: 5, decoration: const InputDecoration(labelText: '가사', alignLabelWithHint: true)),
                     if (canManageSheet) const SizedBox(height: 16),
