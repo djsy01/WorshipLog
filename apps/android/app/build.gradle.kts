@@ -1,14 +1,27 @@
+import java.net.URI
+import java.util.Base64
 import java.util.Properties
 
 plugins {
     id("com.android.application")
     id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
 }
 
 val releasePropertiesFile = rootProject.file("key.properties")
+gradle.taskGraph.whenReady {
+    if (allTasks.none { it.project == project && it.name.contains("Release") }) return@whenReady
+    val apiUrl = providers.gradleProperty("dart-defines").orNull.orEmpty().split(',')
+        .mapNotNull { runCatching { Base64.getDecoder().decode(it).decodeToString() }.getOrNull() }
+        .singleOrNull { it.startsWith("API_URL=") }?.substringAfter('=')
+    val uri = runCatching { apiUrl?.let(URI::create) }.getOrNull()
+    val host = uri?.host?.lowercase()?.trimEnd('.')
+    if (uri?.scheme?.lowercase() !in setOf("http", "https") || host == null ||
+        host in setOf("localhost", "[::1]") || host.startsWith("127.")) {
+        throw GradleException("Android release requires a non-local API_URL. Pass --dart-define-from-file=env.json with the production API URL.")
+    }
+}
 android {
     namespace = "com.worshiplog.apps"
     compileSdk = flutter.compileSdkVersion
@@ -25,10 +38,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.worshiplog.apps"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
