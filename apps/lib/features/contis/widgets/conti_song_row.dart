@@ -107,10 +107,11 @@ class _ContiSongRowState extends State<ContiSongRow> {
       await widget.onSheetChanged();
       if (mounted) setState(() => _showSheets = true);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('악보 업로드에 실패했습니다.')));
+      }
     } finally {
       if (mounted) setState(() => _uploading = false);
     }
@@ -123,10 +124,11 @@ class _ContiSongRowState extends State<ContiSongRow> {
       );
       await widget.onSheetChanged();
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('악보 삭제에 실패했습니다.')));
+      }
     }
   }
 

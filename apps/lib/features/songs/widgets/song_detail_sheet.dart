@@ -25,11 +25,13 @@ class _SongDetailSheetState extends ConsumerState<SongDetailSheet> {
   }
 
   bool _canEdit(AuthState auth) {
-    if (auth.status != AuthStatus.authenticated || auth.user == null)
+    if (auth.status != AuthStatus.authenticated || auth.user == null) {
       return false;
+    }
     if (auth.user!.role == 'admin') return true;
-    if (_song.createdBy != null && _song.createdBy == auth.user!.id)
+    if (_song.createdBy != null && _song.createdBy == auth.user!.id) {
       return true;
+    }
     return false;
   }
 
@@ -81,8 +83,9 @@ class _SongDetailSheetState extends ConsumerState<SongDetailSheet> {
     if (url == null || url.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     final opened = await launchSheetUrl(url);
-    if (!opened)
+    if (!opened) {
       messenger.showSnackBar(const SnackBar(content: Text('악보를 열 수 없습니다.')));
+    }
   }
 
   @override

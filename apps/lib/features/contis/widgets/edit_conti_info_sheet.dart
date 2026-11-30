@@ -67,10 +67,11 @@ class _EditContiInfoSheetState extends State<EditContiInfoSheet> {
       if (mounted) Navigator.pop(context);
       await widget.onSaved();
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('수정에 실패했습니다.')));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }

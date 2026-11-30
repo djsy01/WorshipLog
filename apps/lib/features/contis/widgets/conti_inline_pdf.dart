@@ -65,20 +65,22 @@ class _ContiInlinePdfPreviewState extends State<ContiInlinePdfPreview> {
         await for (final page in Printing.raster(bytes, dpi: 150)) {
           imgs.add(await page.toPng());
         }
-        if (mounted)
+        if (mounted) {
           setState(() {
             _images = imgs;
             _loading = false;
           });
+        }
       } else {
         throw Exception('HTTP ${res.statusCode}');
       }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = '악보를 불러오지 못했습니다.';
           _loading = false;
         });
+      }
     }
   }
 

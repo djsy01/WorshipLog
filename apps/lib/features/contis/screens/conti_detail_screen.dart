@@ -61,10 +61,11 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
       await _load();
       ref.invalidate(contisProvider);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('삭제에 실패했습니다.')));
+      }
     }
   }
 
@@ -98,10 +99,11 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
     try {
       await shareContiPdf(conti);
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('PDF 공유 실패: $e')));
+      }
     } finally {
       if (mounted) setState(() => _sharingPdf = false);
     }

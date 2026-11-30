@@ -62,16 +62,19 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
     setState(() => _saving = true);
     try {
       final data = <String, dynamic>{'title': _titleCtrl.text.trim()};
-      if (_artistCtrl.text.trim().isNotEmpty)
+      if (_artistCtrl.text.trim().isNotEmpty) {
         data['artist'] = _artistCtrl.text.trim();
-      if (_selectedKey != null && _selectedKey!.isNotEmpty)
+      }
+      if (_selectedKey != null && _selectedKey!.isNotEmpty) {
         data['defaultKey'] = _selectedKey;
+      }
       if (_tempoCtrl.text.isNotEmpty) {
         final tempo = int.tryParse(_tempoCtrl.text);
         if (tempo != null) data['tempo'] = tempo;
       }
-      if (_scriptureCtrl.text.isNotEmpty)
+      if (_scriptureCtrl.text.isNotEmpty) {
         data['scriptureRef'] = _scriptureCtrl.text.trim();
+      }
       if (_lyricsCtrl.text.isNotEmpty) data['lyrics'] = _lyricsCtrl.text.trim();
 
       Song updated = await ref
@@ -124,8 +127,9 @@ class _SongEditSheetState extends ConsumerState<SongEditSheet> {
     if (url == null || url.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     final opened = await launchSheetUrl(url);
-    if (!opened)
+    if (!opened) {
       messenger.showSnackBar(const SnackBar(content: Text('악보를 열 수 없습니다.')));
+    }
   }
 
   @override
