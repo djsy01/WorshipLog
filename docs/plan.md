@@ -137,9 +137,17 @@
 ### Phase 8 — 앱 배포·권한·로그인 ⏳
 
 1. Android 테스트 버전 APK 배포 (GitHub Release `v1.0.0-beta.1`) ✅
-2. CI에서 서명된 APK 자동 배포 ⏳
+2. CI 릴리스 서명 (Secrets로 키 복원, 키·API 주소가 없으면 빌드 실패) ✅ (2026-11-30, #51) / 태그 push 시 APK 자동 릴리스 ⏳
 3. 팀 단위 2단계 권한 (방장이 부방장에게 팀 편집 권한 위임) — [#35](https://github.com/djsy01/WorshipLog/issues/35) ⏳
 4. 소셜 로그인 — [#36](https://github.com/djsy01/WorshipLog/issues/36) ⏳
+
+### Phase 9 — Flutter 기능 맞추기·테스트 ✅ (2026-11-30)
+
+1. 웹에만 있던 기능을 Flutter에 구현 (설정, 히스토리, 가이드, 묵상, 커뮤니티, 팀 초대·멤버 관리·채팅방 공유, 말씀·Spotify 검색) ✅ (#55~#58)
+2. 팀·채팅방 이름 변경 (server-rs·웹·Flutter), iOS 백그라운드 푸시 ✅ (#59)
+3. 웹 테스트 62개, Flutter 테스트 45개, CI에서 실행 ✅ (#60, #61, [#49](https://github.com/djsy01/WorshipLog/issues/49))
+4. iOS 시뮬레이터 통합 테스트 15개 (로컬 서버·임시 DB) ✅ (#62)
+5. 자동 점검 후속: cargo audit CI, 의존성 업데이트, 옛 배포 수동화 ✅ (#52~#54) / Firebase API 키 제한 ⏳ (#47)
 
 ---
 

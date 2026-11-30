@@ -16,7 +16,7 @@
 | [2026-05-27](./journal/2026-05-27.md) | 콘티 곡 중복 추가 제한 제거 |
 | [2026-10-04](./journal/2026-10-04.md) | 비밀번호 정책 강화, 로그인·회원가입 요청 제한 |
 | [2026-11-27](./journal/2026-11-27.md) | Supabase → Oracle 이전, 보안 패치, master 기준 배포, Flutter CI 복구 |
-| [2026-11-30](./journal/2026-11-30.md) | 서버 Rust 교체 및 nginx 전환, nginx 압축·HTTP/2·로그 보안, Android 1.0.0-beta.1 |
+| [2026-11-30](./journal/2026-11-30.md) | 서버 Rust 교체 및 nginx 전환, Android 1.0.0-beta.1·CI 릴리스 서명, 자동 점검 후속, Flutter 미구현 기능 구현, 웹·Flutter 테스트 |
 
 ## 피드백 (`feedback/`)
 
