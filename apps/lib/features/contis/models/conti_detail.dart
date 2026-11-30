@@ -74,6 +74,7 @@ class ContiDetail {
   final DateTime? worshipDate;
   final String? createdBy;
   final List<ContiSongItem> songs;
+  final Set<String> sharedRoomIds;
 
   ContiDetail({
     required this.id,
@@ -82,7 +83,21 @@ class ContiDetail {
     this.worshipDate,
     this.createdBy,
     required this.songs,
+    this.sharedRoomIds = const {},
   });
+
+  ContiDetail copyWith({
+    List<ContiSongItem>? songs,
+    Set<String>? sharedRoomIds,
+  }) => ContiDetail(
+    id: id,
+    title: title,
+    description: description,
+    worshipDate: worshipDate,
+    createdBy: createdBy,
+    songs: songs ?? this.songs,
+    sharedRoomIds: sharedRoomIds ?? this.sharedRoomIds,
+  );
 
   factory ContiDetail.fromJson(Map<String, dynamic> json) => ContiDetail(
         id: json['id'] as String,
@@ -92,6 +107,10 @@ class ContiDetail {
             ? DateTime.tryParse(json['worshipDate'] as String)
             : null,
         createdBy: json['createdBy'] as String?,
+        sharedRoomIds: {
+          for (final share in json['shares'] as List? ?? const [])
+            share['roomId'] as String,
+        },
         songs: (json['songs'] as List? ?? [])
             .map((e) => ContiSongItem.fromJson(e as Map<String, dynamic>))
             .toList(),

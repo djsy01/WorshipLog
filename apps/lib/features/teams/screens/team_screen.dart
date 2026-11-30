@@ -179,6 +179,7 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
             onRoomTap: (room) => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => RoomChatScreen(
+                  orgId: org.id,
                   roomId: room.id,
                   roomName: room.name,
                   myUserId: myUserId,

@@ -5,6 +5,7 @@ class Conti {
   final DateTime? worshipDate;
   final int songCount;
   final DateTime createdAt;
+  final String? createdBy;
 
   Conti({
     required this.id,
@@ -13,6 +14,7 @@ class Conti {
     this.worshipDate,
     required this.songCount,
     required this.createdAt,
+    this.createdBy,
   });
 
   factory Conti.fromJson(Map<String, dynamic> json) {
@@ -25,6 +27,7 @@ class Conti {
           ? DateTime.tryParse(json['worshipDate'] as String)
           : null,
       songCount: songs.length,
+      createdBy: json['createdBy'] as String?,
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'] as String) ?? DateTime.now()
           : DateTime.now(),
