@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 import RegisterPage from '@/app/(auth)/register/page';
 import { authApi } from '@/lib/api';
+import { TEST_PASSWORD, TEST_PASSWORD_MISMATCH } from '../fixtures';
 
 const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
@@ -27,7 +28,7 @@ async function submitRegistration(name: string, email: string, password: string,
 
 it.each([['', emailAddress, 'valueMissing'], ['홍길동', 'invalid-email', 'typeMismatch']] as const)
   ('필수 입력 또는 이메일 형식이 잘못되면 제출을 막는다 (%s, %s)', async (name, email, reason) => {
-    const { nameField, emailField } = await submitRegistration(name, email, 'Abcdef1!');
+    const { nameField, emailField } = await submitRegistration(name, email, TEST_PASSWORD);
     const invalidField = name ? emailField : nameField;
     expect(invalidField.validity[reason]).toBe(true);
     expect(invalidField.validationMessage).not.toBe('');
@@ -37,7 +38,7 @@ it.each([['', emailAddress, 'valueMissing'], ['홍길동', 'invalid-email', 'typ
 it.each([
   ['Short1!', 'Short1!', '비밀번호는 8자 이상이어야 합니다.'],
   ['Abcdef12', 'Abcdef12', '비밀번호는 영문, 숫자, 특수문자를 각각 1개 이상 포함해야 합니다.'],
-  ['Abcdef1!', 'Abcdef2!', '비밀번호가 일치하지 않습니다.'],
+  [TEST_PASSWORD, TEST_PASSWORD_MISMATCH, '비밀번호가 일치하지 않습니다.'],
 ])('유효하지 않은 비밀번호의 안내를 표시한다 (%s, %s)', async (password, confirm, message) => {
   await submitRegistration('홍길동', emailAddress, password, confirm);
   expect(screen.getByText(message)).toBeVisible();
@@ -46,14 +47,14 @@ it.each([
 
 it('회원가입 정보를 전송하고 이메일 인증으로 이동한다', async () => {
   register.mockResolvedValueOnce({ message: '인증 이메일을 발송했습니다.' });
-  await submitRegistration('홍길동', emailAddress, 'Abcdef1!');
-  expect(register).toHaveBeenCalledExactlyOnceWith({ name: '홍길동', email: emailAddress, password: 'Abcdef1!' });
+  await submitRegistration('홍길동', emailAddress, TEST_PASSWORD);
+  expect(register).toHaveBeenCalledExactlyOnceWith({ name: '홍길동', email: emailAddress, password: TEST_PASSWORD });
   expect(push).toHaveBeenCalledWith('/verify-email?email=member%2Bteam%40example.com');
 });
 
 it('회원가입에 실패하면 API 오류를 표시한다', async () => {
   register.mockRejectedValueOnce(new Error('이미 가입된 이메일입니다.'));
-  await submitRegistration('홍길동', emailAddress, 'Abcdef1!');
+  await submitRegistration('홍길동', emailAddress, TEST_PASSWORD);
 
   expect(await screen.findByText('이미 가입된 이메일입니다.')).toBeVisible();
   expect(push).not.toHaveBeenCalled();
