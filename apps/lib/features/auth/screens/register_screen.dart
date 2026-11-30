@@ -15,6 +15,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  String? _validationError;
   bool _loading = false;
   bool _obscure = true;
 
@@ -30,9 +31,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    if (name.isEmpty || email.isEmpty || password.isEmpty) return;
+    if (name.isEmpty || email.isEmpty || password.isEmpty) {
+      setState(() => _validationError = '이름, 이메일, 비밀번호를 입력해 주세요.');
+      return;
+    }
 
-    setState(() => _loading = true);
+    setState(() {
+      _validationError = null;
+      _loading = true;
+    });
     final success = await ref
         .read(authProvider.notifier)
         .register(email, password, name);
@@ -64,7 +71,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final error = ref.watch(authProvider).error;
+    final authError = ref.watch(authProvider).error;
+    final error = _validationError ?? authError;
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(

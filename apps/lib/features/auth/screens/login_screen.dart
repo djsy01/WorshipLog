@@ -14,6 +14,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  String? _validationError;
   bool _loading = false;
   bool _obscure = true;
 
@@ -27,16 +28,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _login() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    if (email.isEmpty || password.isEmpty) return;
+    if (email.isEmpty || password.isEmpty) {
+      setState(() => _validationError = '이메일과 비밀번호를 입력해 주세요.');
+      return;
+    }
 
-    setState(() => _loading = true);
+    setState(() {
+      _validationError = null;
+      _loading = true;
+    });
     await ref.read(authProvider.notifier).login(email, password);
     if (mounted) setState(() => _loading = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final error = ref.watch(authProvider).error;
+    final authError = ref.watch(authProvider).error;
+    final error = _validationError ?? authError;
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
