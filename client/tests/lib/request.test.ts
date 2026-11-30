@@ -45,15 +45,15 @@ it('파일 업로드의 multipart Content-Type은 브라우저에 맡긴다', as
 });
 
 it.each([
-  [400, { message: '잘못된 요청입니다.' }, '잘못된 요청입니다.'],
-  [500, {}, '요청에 실패했습니다.'],
-  [401, { message: '로그인이 필요합니다.' }, '로그인이 필요합니다.'],
-])('인증 헤더가 없는 HTTP %i 응답의 오류를 전달한다', async (status, response, message) => {
-  fetchMock.mockResolvedValueOnce(Response.json(response, { status }));
+  ['400 JSON', Response.json({ message: '잘못된 요청입니다.' }, { status: 400 }), '잘못된 요청입니다.'],
+  ['500 JSON', Response.json({}, { status: 500 }), '요청에 실패했습니다.'],
+  ['401 JSON', Response.json({ message: '로그인이 필요합니다.' }, { status: 401 }), '로그인이 필요합니다.'],
+  ['502 HTML', new Response('<h1>Bad Gateway</h1>', { status: 502 }), '요청에 실패했습니다.'],
+])('인증 헤더가 없는 HTTP %s 응답의 오류를 전달한다', async (_label, response, message) => {
+  fetchMock.mockResolvedValueOnce(response);
   await expect(request(path)).rejects.toThrow(message);
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
-
 it('네트워크 오류를 호출자에게 전달한다', async () => {
   fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
   await expect(request(path)).rejects.toThrow('Failed to fetch');
