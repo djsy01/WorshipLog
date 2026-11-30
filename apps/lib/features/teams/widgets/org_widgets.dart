@@ -4,7 +4,7 @@ import '../models/organization.dart';
 
 class OrgSection extends StatelessWidget {
   final Organization org;
-  final bool isLeader;
+  final bool canManageRooms;
   final String myUserId;
   final ColorScheme cs;
   final void Function(OrgRoom) onRoomTap;
@@ -17,7 +17,7 @@ class OrgSection extends StatelessWidget {
   const OrgSection({
     super.key,
     required this.org,
-    required this.isLeader,
+    required this.canManageRooms,
     required this.myUserId,
     required this.cs,
     required this.onRoomTap,
@@ -59,7 +59,7 @@ class OrgSection extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.people_outline, size: 18),
                 onPressed: onMembers,
-                tooltip: '멤버 보기',
+                tooltip: '멤버 관리',
               ),
               PopupMenuButton<String>(
                 iconSize: 18,
@@ -69,11 +69,13 @@ class OrgSection extends StatelessWidget {
                   if (v == 'leave') onLeave();
                 },
                 itemBuilder: (_) => [
-                  if (isLeader) ...[
+                  if (org.roleOf(myUserId) == 'leader')
+                    const PopupMenuItem(value: 'invite', child: Text('팀 초대')),
+                  if (canManageRooms) ...[
                     const PopupMenuItem(
-                        value: 'invite', child: Text('초대 링크 생성')),
-                    const PopupMenuItem(
-                        value: 'add_room', child: Text('채팅방 만들기')),
+                      value: 'add_room',
+                      child: Text('채팅방 만들기'),
+                    ),
                     const PopupMenuDivider(),
                   ],
                   PopupMenuItem(
@@ -137,7 +139,7 @@ class OrgSection extends StatelessWidget {
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold)),
                           ),
-                        if (isLeader)
+                        if (canManageRooms)
                           IconButton(
                             icon: Icon(Icons.delete_outline,
                                 size: 16,

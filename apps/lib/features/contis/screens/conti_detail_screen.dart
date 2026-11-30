@@ -6,10 +6,12 @@ import '../providers/contis_provider.dart';
 import '../widgets/add_song_sheet.dart';
 import '../widgets/conti_detail_widgets.dart';
 import '../widgets/conti_pdf_builder.dart';
+import '../widgets/conti_room_share_sheet.dart';
 import '../widgets/conti_song_row.dart';
 import '../widgets/edit_conti_info_sheet.dart';
 import 'package:go_router/go_router.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../teams/providers/orgs_provider.dart';
 
 class ContiDetailScreen extends ConsumerStatefulWidget {
   final String contiId;
@@ -67,7 +69,7 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
     songs[index] = songs[target];
     songs[target] = tmp;
     setState(() {
-      _conti = ContiDetail(id: conti.id, title: conti.title, description: conti.description, worshipDate: conti.worshipDate, songs: songs);
+      _conti = conti.copyWith(songs: songs);
     });
     try {
       await dio.put(
@@ -91,6 +93,23 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
     } finally {
       if (mounted) setState(() => _sharingPdf = false);
     }
+  }
+
+  void _showRoomShare(ContiDetail conti, String userId) {
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => ContiRoomShareSheet(
+        conti: conti,
+        userId: userId,
+        onChanged: (updated) {
+          if (!mounted) return;
+          setState(() {
+            _conti = _conti?.copyWith(sharedRoomIds: updated.sharedRoomIds);
+          });
+        },
+      ),
+    );
   }
 
   void _showEditInfo() {
@@ -159,14 +178,29 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
     final cs = Theme.of(context).colorScheme;
     final auth = ref.watch(authProvider);
     final myUserId = auth.user?.id;
-    final isOwner = _conti?.createdBy != null && _conti!.createdBy == myUserId;
+    final conti = _conti;
+    final isOwner = myUserId != null && conti?.createdBy == myUserId;
+    final orgs = isOwner ? ref.watch(orgsProvider) : null;
+    final canShowShare =
+        myUserId != null &&
+        orgs != null &&
+        (orgs.isLoading ||
+            orgs.error != null ||
+            orgs.orgs.any(
+              (org) => org.canManageRooms(myUserId) && org.rooms.isNotEmpty,
+            ));
 
     return Scaffold(
       appBar: AppBar(
-        leading: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
-        ),
+        leading: Navigator.of(context).canPop()
+            ? const BackButton()
+            : Padding(
+                padding: const EdgeInsets.all(10),
+                child: Image.asset(
+                  'assets/images/logo.png',
+                  fit: BoxFit.contain,
+                ),
+              ),
         title: const Text('콘티 편집', style: TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,
         actions: [
@@ -200,6 +234,15 @@ class _ContiDetailScreenState extends ConsumerState<ContiDetailScreen> {
                     padding: const EdgeInsets.all(16),
                     children: [
                       ContiInfoCard(conti: _conti!, onEdit: _showEditInfo, cs: cs),
+                      if (canShowShare && conti != null)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            icon: const Icon(Icons.forum_outlined),
+                            label: const Text('팀 채팅방에 공유'),
+                            onPressed: () => _showRoomShare(conti, myUserId),
+                          ),
+                        ),
                       const SizedBox(height: 16),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

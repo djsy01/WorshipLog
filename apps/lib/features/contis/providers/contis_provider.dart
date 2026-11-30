@@ -76,6 +76,17 @@ class ContisNotifier extends StateNotifier<ContisState> {
     }
   }
 
+  Future<ContiDetail> setRoomShare(
+    String contiId,
+    String roomId, {
+    required bool share,
+  }) async {
+    final res = share
+        ? await dio.post('contis/$contiId/share', data: {'roomId': roomId})
+        : await dio.delete('contis/$contiId/share/$roomId');
+    return ContiDetail.fromJson(res.data as Map<String, dynamic>);
+  }
+
   Future<ContiDetail?> clone(String contiId) async {
     try {
       final res = await dio.post('contis/$contiId/clone');
