@@ -20,6 +20,7 @@ mod routes;
 mod songs;
 mod spotify;
 mod storage;
+mod tls;
 mod uploads;
 mod validation;
 
@@ -30,6 +31,7 @@ async fn main() -> ExitCode {
     let filter =
         tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "warn".into());
     tracing_subscriber::fmt().with_env_filter(filter).init();
+    tls::install_crypto_provider();
     match run().await {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
