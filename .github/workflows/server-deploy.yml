@@ -51,7 +51,8 @@ jobs:
             git diff --quiet "$VERIFIED_SHA" HEAD -- server || { echo 'Master server files changed after verification.' >&2; exit 1; }
             git diff --quiet HEAD -- server ':!server/tsconfig.build.tsbuildinfo' || { echo 'VM has local server changes.' >&2; exit 1; }
             cd server
-            npm ci --include=dev
+            # VM npm(10.x)은 CI(npm 11)가 만든 lockfile의 overrides를 다르게 해석해 npm ci가 실패함
+            npx -y npm@11 ci --include=dev
             npx prisma generate
             npm run build
             pm2 restart worshiplog-server
